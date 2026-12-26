@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react'
 import LoginForm, { useAuth } from './Auth'
 import WorkSchedules from './WorkSchedules'
+import SocialPrivate from './SocialPrivate'
 import {
   Home, CalendarDays, BriefcaseBusiness, Heart,
   Users, Plane, Plus, Search, Settings,
