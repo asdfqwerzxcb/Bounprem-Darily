@@ -129,6 +129,7 @@ export default function SocialPrivate({ isAdmin }) {
   const [saving, setSaving] = useState(false)
 
   const [modalOpen, setModalOpen] = useState(false)
+  const [detailRecord, setDetailRecord] = useState(null)
   const [recordType, setRecordType] = useState('Social Media')
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState(emptyForm)
@@ -472,7 +473,12 @@ export default function SocialPrivate({ isAdmin }) {
 
 <div className="schedule-list">
   {filteredRecords.map(item => (
-    <article className="schedule-card" key={`${item._kind}-${item.id}`}>
+<article
+  className="schedule-card"
+  key={`${item._kind}-${item.id}`}
+  onClick={() => setDetailRecord(item)}
+  style={{ cursor: 'pointer' }}
+>
       <div className="schedule-date">
         {formatDate(item._date)}
       </div>
@@ -493,20 +499,7 @@ export default function SocialPrivate({ isAdmin }) {
           <p className="schedule-notes">{item._text}</p>
         )}
 
-        {item.image_paths?.length > 0 && (
-          <div className="social-image-grid">
-            {item.image_paths.map(path => (
-              <a
-                key={path}
-                href={getPublicImage(path)}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <img src={getPublicImage(path)} alt="" />
-              </a>
-            ))}
-          </div>
-        )}
+
 
         {item.source_url && (
           <a
@@ -524,14 +517,20 @@ export default function SocialPrivate({ isAdmin }) {
         <div className="schedule-actions">
           <button
             className="outline-button"
-            onClick={() => openEditForm(item)}
+            onClick={event => {
+  event.stopPropagation()
+  openEditForm(item)
+}}
             aria-label="Edit record"
           >
             <Pencil size={15} />
           </button>
           <button
             className="outline-button"
-            onClick={() => handleDelete(item)}
+           onClick={event => {
+  event.stopPropagation()
+  handleDelete(item)
+}}
             aria-label="Delete record"
           >
             <Trash2 size={15} />
@@ -706,7 +705,79 @@ export default function SocialPrivate({ isAdmin }) {
             </div>
           </form>
         </div>
+     
       )}
+
+      {detailRecord && (
+        <div
+          className="schedule-modal-overlay"
+          onClick={() => setDetailRecord(null)}
+        >
+          <div
+            className="schedule-modal"
+            onClick={event => event.stopPropagation()}
+          >
+            <div className="modal-header">
+              <h2>Record Details</h2>
+              <button
+                type="button"
+                className="icon-button"
+                onClick={() => setDetailRecord(null)}
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="schedule-info">
+              <div className="schedule-card-top">
+                <span className="schedule-category">
+                  {detailRecord._kind}
+                </span>
+                <span className="schedule-participant">
+                  {detailRecord._kind === 'Social Media'
+                    ? `${detailRecord.idol} · ${detailRecord.platform}`
+                    : detailRecord.type}
+                </span>
+              </div>
+
+              <h3>{formatDate(detailRecord._date)}</h3>
+
+              {detailRecord._text && (
+                <p className="schedule-notes">
+                  {detailRecord._text}
+                </p>
+              )}
+
+              {detailRecord.image_paths?.length > 0 && (
+                <div className="social-image-grid">
+                  {detailRecord.image_paths.map(path => (
+                    <a
+                      key={path}
+                      href={getPublicImage(path)}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      <img src={getPublicImage(path)} alt="" />
+                    </a>
+                  ))}
+                </div>
+              )}
+
+              {detailRecord.source_url && (
+                <a
+                  className="source-link"
+                  href={detailRecord.source_url}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <ExternalLink size={14} /> View Source
+                </a>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
     </div>
   )
 }
