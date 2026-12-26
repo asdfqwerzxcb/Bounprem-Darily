@@ -690,7 +690,7 @@ export default function SocialPrivate({ isAdmin }) {
 
             {error && <div className="error-message">{error}</div>}
 
-            <div className="modal-actions">
+            <div className="schedule-form-actions">
               <button
                 type="button"
                 className="outline-button"
