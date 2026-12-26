@@ -273,7 +273,7 @@ function App() {
           )}
 
           {page === 'idols' && (
-            <>{page === 'work' && (
+                      <>
               <div className="page-title-row">
                 <div>
                   <div className="eyebrow">GET TO KNOW THEM</div>
