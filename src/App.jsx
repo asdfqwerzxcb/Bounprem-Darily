@@ -1,6 +1,7 @@
 
 import React, { useEffect, useState } from 'react'
 import LoginForm, { useAuth } from './Auth'
+import WorkSchedules from './WorkSchedules'
 import {
   Home, CalendarDays, BriefcaseBusiness, Heart,
   Users, Plane, Plus, Search, Settings,
@@ -243,31 +244,7 @@ function App() {
             </>
           )}
 
-          {page === 'work' && (
-            <>
-              <div className="page-title-row">
-                <div>
-                  <div className="eyebrow">THEIR PROFESSIONAL JOURNEY</div>
-                  <h1>Work <em>Schedules</em></h1>
-                  <p className="welcome-text">Every appearance, project and special event.</p>
-                </div>
-                <button className="primary-button"><Plus size={17} /> Add Schedule</button>
-              </div>
-              <div className="filter-panel">
-                <Search size={17} />
-                <span>Search schedules...</span>
-                <button>Year</button>
-                <button>Month</button>
-                <button>Participant</button>
-                <button>Category</button>
-              </div>
-              <div className="empty-state large-empty">
-                <BriefcaseBusiness size={28} />
-                <h3>No schedules yet</h3>
-                <p>Your work schedules will appear here.</p>
-              </div>
-            </>
-          )}
+         {page === 'work' && <WorkSchedules isAdmin={isAdmin} />}
 
           {page === 'social' && (
             <>
@@ -296,7 +273,7 @@ function App() {
           )}
 
           {page === 'idols' && (
-            <>
+            <>{page === 'work' && (
               <div className="page-title-row">
                 <div>
                   <div className="eyebrow">GET TO KNOW THEM</div>
