@@ -202,11 +202,17 @@ export default function WorkSchedules({ isAdmin }) {
           </p>
         </div>
 
-        {isAdmin && (
-          <button className="primary-button" onClick={openAddForm}>
-            <Plus size={17} /> Add Schedule
-          </button>
-        )}
+{isAdmin && (
+  <button
+    className="primary-button"
+    onClick={() => {
+      alert('Button clicked!')
+      openAddForm()
+    }}
+  >
+    <Plus size={17} /> Add Schedule
+  </button>
+)}
       </div>
 
       <div className="schedule-filters">
