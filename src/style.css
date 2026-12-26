@@ -1110,7 +1110,8 @@ h1 em {
   flex: 0 0 auto;
   align-self: center;
 }
-.schedule-modal .modal-header .icon-button {
+.schedule-modal .modal-header .icon-button,
+.schedule-modal .modal-header .icon-button:hover {
   background: transparent;
   border: none;
   box-shadow: none;
@@ -1119,12 +1120,15 @@ h1 em {
   width: auto;
   height: auto;
   min-width: 0;
-  color: #888;
   cursor: pointer;
 }
 
+.schedule-modal .modal-header .icon-button {
+  color: #888;
+  transition: color 0.2s ease;
+}
+
 .schedule-modal .modal-header .icon-button:hover {
-  background: transparent;
   color: #333;
   transform: none;
 }
