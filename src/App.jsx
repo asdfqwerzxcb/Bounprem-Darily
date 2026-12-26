@@ -247,31 +247,7 @@ function App() {
 
          {page === 'work' && <WorkSchedules isAdmin={isAdmin} />}
 
-          {page === 'social' && (
-            <>
-              <div className="page-title-row">
-                <div>
-                  <div className="eyebrow">BEHIND THE MOMENTS</div>
-                  <h1>Social <em>& Private</em></h1>
-                  <p className="welcome-text">Social updates and memorable moments in one timeline.</p>
-                </div>
-                <button className="primary-button"><Plus size={17} /> Add Record</button>
-              </div>
-              <div className="filter-panel">
-                <Search size={17} />
-                <span>Search records...</span>
-                <button>Year</button>
-                <button>Month</button>
-                <button>Person</button>
-                <button>Type</button>
-              </div>
-              <div className="empty-state large-empty">
-                <Heart size={28} />
-                <h3>No records yet</h3>
-                <p>Social media posts and private sightings will appear here.</p>
-              </div>
-            </>
-          )}
+          {page === 'social' && <SocialPrivate isAdmin={isAdmin} />}
 
           {page === 'idols' && (
                       <>
