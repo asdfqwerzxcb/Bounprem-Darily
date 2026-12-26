@@ -542,7 +542,6 @@ export default function SocialPrivate({ isAdmin }) {
   ))}
 </div>
 )}
-)}
 
       {modalOpen && isAdmin && (
         <div className="schedule-modal-overlay">
