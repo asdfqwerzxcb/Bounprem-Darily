@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import LoginForm, { useAuth } from './Auth'
 import {
   Home, CalendarDays, BriefcaseBusiness, Heart,
@@ -27,6 +27,11 @@ const sampleEvents = [
 function App() {
     const { session, loading: authLoading, isAdmin, signOut } = useAuth()
   const [loginOpen, setLoginOpen] = useState(false)
+  useEffect(() => {
+  if (window.location.hash.includes('type=recovery')) {
+    setLoginOpen(true)
+  }
+}, [])
   const [page, setPage] = useState('home')
   const [month, setMonth] = useState(new Date())
   const [menuOpen, setMenuOpen] = useState(false)
