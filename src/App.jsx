@@ -92,29 +92,27 @@ function App() {
             <Menu size={22} />
           </button>
           <div className="breadcrumb">BounPrem Diary <span>/</span> {navItems.find(n => n.id === page)?.label}</div>
-          <div className="topbar-right">
-  <span className="status-dot" />
-  <span className="topbar-note">PERSONAL ARCHIVE</span>
+                    <div className="topbar-right">
+            <span className="status-dot" />
+            <span className="topbar-note">PERSONAL ARCHIVE</span>
 
-  {!authLoading && (
-    session ? (
-      <>
-        <span className="topbar-note">{session.user.email}</span>
-        {isAdmin && <span className="topbar-note">ADMIN</span>}
-        <button className="outline-button" onClick={signOut}>
-          Sign Out
-        </button>
-      </>
-    ) : (
-      <button
-        className="outline-button"
-        onClick={() => setLoginOpen(true)}
-      >
-        Admin Login
-      </button>
-    )
-  )}
-</div>
+            {session ? (
+              <>
+                <span className="topbar-note">{session.user.email}</span>
+                {isAdmin && <span className="topbar-note">ADMIN</span>}
+                <button className="outline-button" onClick={signOut}>
+                  Sign Out
+                </button>
+              </>
+            ) : (
+              <button
+                className="outline-button"
+                onClick={() => setLoginOpen(true)}
+              >
+                Admin Login
+              </button>
+            )}
+          </div>
         </header>
 
         <div className="page-content">
