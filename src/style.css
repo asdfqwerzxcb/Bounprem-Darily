@@ -1092,4 +1092,21 @@ h1 em {
     padding: 20px;
   }
 }
+.schedule-modal .modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 16px;
+  margin-bottom: 20px;
+}
 
+.schedule-modal .modal-header h2 {
+  margin: 0;
+}
+
+.schedule-modal .modal-header .icon-button {
+  margin-left: auto;
+  flex: 0 0 auto;
+  align-self: center;
+}
