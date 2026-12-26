@@ -1,9 +1,6 @@
 
 import React, { useEffect, useMemo, useState } from 'react'
-import {
-  Plus, Search, Pencil, Trash2, X,
-  ExternalLink, ImagePlus, Heart
-} from 'lucide-react'
+import { Plus, Search, Pencil, Trash2, X, ExternalLink, Heart } from 'lucide-react'
 import { supabase } from './supabase'
 
 const platforms = [
@@ -654,7 +651,7 @@ export default function SocialPrivate({ isAdmin }) {
             </label>
 
             <label>
-              <ImagePlus size={16} /> Photos
+            Photos
               <input
                 type="file"
                 accept="image/*"
