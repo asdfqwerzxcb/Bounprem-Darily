@@ -1151,3 +1151,36 @@ h1 em {
   color: #333;
   transform: none;
 }
+/* Social & Private detail layout */
+.schedule-modal .social-image-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.schedule-modal .social-image-grid img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.schedule-modal .schedule-info {
+  width: 100%;
+}
+
+.schedule-modal .schedule-info h3 {
+  font-size: 18px;
+  margin: 14px 0;
+}
+
+.schedule-modal .schedule-info .schedule-notes {
+  font-size: 14px;
+  line-height: 1.7;
+  margin: 12px 0;
+}
+
+.schedule-modal .schedule-info .schedule-card-top {
+  margin-bottom: 12px;
+}
