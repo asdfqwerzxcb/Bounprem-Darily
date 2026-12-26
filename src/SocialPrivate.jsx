@@ -469,81 +469,79 @@ export default function SocialPrivate({ isAdmin }) {
           <p>Social media posts and private sightings will appear here.</p>
         </div>
       ) : (
-        <div className="social-timeline">
-          {filteredRecords.map(item => (
-            <article
-              className={`social-record ${
-                item._kind === 'Social Media'
-                  ? item.idol === 'Boun' ? 'boun-record' : 'prem-record'
-                  : item.type === 'Duo Private' ? 'duo-record'
-                  : item.type.startsWith('Boun') ? 'boun-record'
-                  : 'prem-record'
-              }`}
-              key={`${item._kind}-${item.id}`}
-            >
-              <div className="social-record-header">
-                <div>
-                  <span className="idol-tag">
-                    {item._kind === 'Social Media'
-                      ? `${item.idol} · ${item.platform}`
-                      : item.type}
-                  </span>
-                  <h3>{formatDate(item._date)}</h3>
-                </div>
 
-                {isAdmin && (
-                  <div className="record-actions">
-                    <button
-                      className="icon-button"
-                      onClick={() => openEditForm(item)}
-                      title="Edit"
-                    >
-                      <Pencil size={16} />
-                    </button>
-                    <button
-                      className="icon-button"
-                      onClick={() => handleDelete(item)}
-                      title="Delete"
-                    >
-                      <Trash2 size={16} />
-                    </button>
-                  </div>
-                )}
-              </div>
+<div className="schedule-list">
+  {filteredRecords.map(item => (
+    <article className="schedule-card" key={`${item._kind}-${item.id}`}>
+      <div className="schedule-date">
+        {formatDate(item._date)}
+      </div>
 
-              {item._text && (
-                <p className="social-record-text">{item._text}</p>
-              )}
+      <div className="schedule-info">
+        <div className="schedule-card-top">
+          <span className="schedule-category">
+            {item._kind}
+          </span>
+          <span className="schedule-participant">
+            {item._kind === 'Social Media'
+              ? `${item.idol} · ${item.platform}`
+              : item.type}
+          </span>
+        </div>
 
-              {item.image_paths?.length > 0 && (
-                <div className="social-image-grid">
-                  {item.image_paths.map(path => (
-                    <a
-                      key={path}
-                      href={getPublicImage(path)}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      <img src={getPublicImage(path)} alt="" />
-                    </a>
-                  ))}
-                </div>
-              )}
+        {item._text && (
+          <p className="schedule-notes">{item._text}</p>
+        )}
 
-              {item.source_url && (
-                <a
-                  className="source-link"
-                  href={item.source_url}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <ExternalLink size={14} /> View Source
-                </a>
-              )}
-            </article>
-          ))}
+        {item.image_paths?.length > 0 && (
+          <div className="social-image-grid">
+            {item.image_paths.map(path => (
+              <a
+                key={path}
+                href={getPublicImage(path)}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <img src={getPublicImage(path)} alt="" />
+              </a>
+            ))}
+          </div>
+        )}
+
+        {item.source_url && (
+          <a
+            className="source-link"
+            href={item.source_url}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <ExternalLink size={14} /> View Source
+          </a>
+        )}
+      </div>
+
+      {isAdmin && (
+        <div className="schedule-actions">
+          <button
+            className="outline-button"
+            onClick={() => openEditForm(item)}
+            aria-label="Edit record"
+          >
+            <Pencil size={15} />
+          </button>
+          <button
+            className="outline-button"
+            onClick={() => handleDelete(item)}
+            aria-label="Delete record"
+          >
+            <Trash2 size={15} />
+          </button>
         </div>
       )}
+    </article>
+  ))}
+</div>
+
 
       {modalOpen && isAdmin && (
         <div className="schedule-modal-overlay">
