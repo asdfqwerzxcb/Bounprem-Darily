@@ -4,6 +4,7 @@ import { supabase } from './supabase'
 export function useAuth() {
   const [session, setSession] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [isAdmin, setIsAdmin] = useState(false)
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data, error }) => {
@@ -24,7 +25,25 @@ export function useAuth() {
 
     return () => subscription.unsubscribe()
   }, [])
+    useEffect(() => {
+    if (!session) {
+      setIsAdmin(false)
+      return
+    }
 
+    checkAdmin()
+  }, [session])
+  async function checkAdmin() {
+    const { data, error } = await supabase.rpc('is_admin')
+
+    if (error) {
+      console.error('管理员身份验证失败：', error.message)
+      setIsAdmin(false)
+      return
+    }
+
+    setIsAdmin(data === true)
+  }
   async function signIn(email, password) {
     const { data, error } = await supabase.auth.signInWithPassword({
       email,
@@ -40,7 +59,7 @@ export function useAuth() {
     if (error) throw error
   }
 
-  return { session, loading, signIn, signOut }
+  return { session, loading, isAdmin, signIn, signOut }
 }
 
 export default function LoginForm({ onClose }) {
