@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react'
+import LoginForm, { useAuth } from './Auth'
 import {
   Home, CalendarDays, BriefcaseBusiness, Heart,
   Users, Plane, Plus, Search, Settings,
@@ -24,6 +25,8 @@ const sampleEvents = [
 ]
 
 function App() {
+    const { session, loading: authLoading, signOut } = useAuth()
+  const [loginOpen, setLoginOpen] = useState(false)
   const [page, setPage] = useState('home')
   const [month, setMonth] = useState(new Date())
   const [menuOpen, setMenuOpen] = useState(false)
@@ -90,12 +93,33 @@ function App() {
           </button>
           <div className="breadcrumb">BounPrem Diary <span>/</span> {navItems.find(n => n.id === page)?.label}</div>
           <div className="topbar-right">
-            <span className="status-dot" />
-            <span className="topbar-note">PERSONAL ARCHIVE</span>
-          </div>
+  <span className="status-dot" />
+  <span className="topbar-note">PERSONAL ARCHIVE</span>
+
+  {!authLoading && (
+    session ? (
+      <>
+        <span className="topbar-note">{session.user.email}</span>
+        <button className="outline-button" onClick={signOut}>
+          Sign Out
+        </button>
+      </>
+    ) : (
+      <button
+        className="outline-button"
+        onClick={() => setLoginOpen(true)}
+      >
+        Admin Login
+      </button>
+    )
+  )}
+</div>
         </header>
 
         <div className="page-content">
+          {loginOpen && (
+  <LoginForm onClose={() => setLoginOpen(false)} />
+)}
           {page === 'home' && (
             <>
               <section className="welcome-section">
