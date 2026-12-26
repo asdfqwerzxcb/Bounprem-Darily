@@ -100,6 +100,7 @@ function App() {
     session ? (
       <>
         <span className="topbar-note">{session.user.email}</span>
+        {isAdmin && <span className="topbar-note">ADMIN</span>}
         <button className="outline-button" onClick={signOut}>
           Sign Out
         </button>
