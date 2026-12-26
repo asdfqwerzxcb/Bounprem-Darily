@@ -205,10 +205,7 @@ export default function WorkSchedules({ isAdmin }) {
 {isAdmin && (
   <button
     className="primary-button"
-    onClick={() => {
-      alert('Button clicked!')
-      openAddForm()
-    }}
+    onClick={openAddForm}
   >
     <Plus size={17} /> Add Schedule
   </button>
