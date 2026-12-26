@@ -25,7 +25,7 @@ const sampleEvents = [
 ]
 
 function App() {
-    const { session, loading: authLoading, signOut } = useAuth()
+    const { session, loading: authLoading, isAdmin, signOut } = useAuth()
   const [loginOpen, setLoginOpen] = useState(false)
   const [page, setPage] = useState('home')
   const [month, setMonth] = useState(new Date())
