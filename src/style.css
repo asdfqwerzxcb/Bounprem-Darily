@@ -1151,18 +1151,3 @@ h1 em {
   color: #333;
   transform: none;
 }
-.schedule-modal .modal-actions {
-  display: flex;
-  flex-direction: row;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  margin-top: 24px;
-}
-
-.schedule-modal .modal-actions button {
-  width: auto;
-  min-width: 110px;
-  margin: 0;
-}
