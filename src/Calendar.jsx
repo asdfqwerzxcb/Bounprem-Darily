@@ -56,6 +56,35 @@ function formatTime(value) {
   return value ? value.slice(0, 5) : ''
 }
 
+function formatExternalUrl(value) {
+  if (!value) return ''
+
+  const url = value.trim()
+
+  if (/^https?:\/\//i.test(url)) {
+    return url
+  }
+
+  return `https://${url}`
+}
+
+function getDatesInRange(start, end) {
+  if (!start) return []
+
+  const dates = []
+  const startDate = new Date(start + 'T00:00:00')
+  const endDate = new Date((end && end >= start ? end : start) + 'T00:00:00')
+
+  const current = new Date(startDate)
+
+  while (current <= endDate) {
+    dates.push(getLocalDate(current))
+    current.setDate(current.getDate() + 1)
+  }
+
+  return dates
+}
+
 export default function Calendar() {
   const [events, setEvents] = useState([])
   const [loading, setLoading] = useState(true)
@@ -117,6 +146,7 @@ export default function Calendar() {
           return {
             id: `work-${item.id}`,
             date: item.event_date,
+            endDate: item.end_date || item.event_date,
             time: item.event_time,
             category: isFlight ? 'Flight' : 'Work',
             categoryName: item.category,
@@ -124,13 +154,14 @@ export default function Calendar() {
             title: isFlight ? 'Flight' : item.title,
             location: item.location,
             notes: item.notes,
-            sourceUrl: '',
+            sourceUrl: item.event_url || '',
           }
         })
 
         const socialEvents = (socialResult.data || []).map(item => ({
           id: `social-${item.id}`,
           date: item.publish_date,
+          endDate: item.publish_date,
           time: '',
           category: 'Social',
           categoryName: 'Social Media',
@@ -144,6 +175,7 @@ export default function Calendar() {
         const privateEvents = (privateResult.data || []).map(item => ({
           id: `private-${item.id}`,
           date: item.sighting_date,
+          endDate: item.sighting_date,
           time: '',
           category: 'Private',
           categoryName: 'Private Sightings',
@@ -189,10 +221,17 @@ export default function Calendar() {
     )
   }, [events, visibleCategories])
 
+  // Put continuous work events on every date in their date range.
+  // Each event remains one original record with one unique ID.
   const eventsByDate = useMemo(() => {
     return visibleEvents.reduce((result, event) => {
-      if (!result[event.date]) result[event.date] = []
-      result[event.date].push(event)
+      const dates = getDatesInRange(event.date, event.endDate)
+
+      dates.forEach(date => {
+        if (!result[date]) result[date] = []
+        result[date].push(event)
+      })
+
       return result
     }, {})
   }, [visibleEvents])
@@ -447,15 +486,15 @@ function CalendarEventDetail({ event }) {
       <h3>{event.title}</h3>
 
       <div className="calendar-detail-meta">
-       <span className={`calendar-detail-person ${
-  event.person === 'Boun'
-    ? 'person-boun'
-    : event.person === 'Prem'
-      ? 'person-prem'
-      : 'person-duo'
-}`}>
-  {event.person}
-</span>
+        <span className={`calendar-detail-person ${
+          event.person === 'Boun'
+            ? 'person-boun'
+            : event.person === 'Prem'
+              ? 'person-prem'
+              : 'person-duo'
+        }`}>
+          {event.person}
+        </span>
 
         <span
           className={`calendar-detail-category ${categoryColors[event.category]}`}
@@ -476,15 +515,36 @@ function CalendarEventDetail({ event }) {
         </p>
       )}
 
+      {event.notes && event.category === 'Flight' && (
+        <p className="calendar-detail-secondary">
+          {event.notes}
+        </p>
+      )}
+
       {event.sourceUrl && (
         <a
           className="source-link"
-          href={event.sourceUrl}
+          href={formatExternalUrl(event.sourceUrl)}
           target="_blank"
-          rel="noreferrer"
+          rel="noopener noreferrer"
+          style={
+            event.category === 'Work' || event.category === 'Flight'
+              ? {
+                  fontSize: '11px',
+                  fontWeight: 400,
+                  wordBreak: 'break-all',
+                }
+              : undefined
+          }
         >
-          <ExternalLink size={14} />
-          View Source
+          {event.category === 'Work' || event.category === 'Flight'
+            ? event.sourceUrl
+            : (
+              <>
+                <ExternalLink size={14} />
+                View Source
+              </>
+            )}
         </a>
       )}
     </article>
