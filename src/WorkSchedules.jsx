@@ -295,28 +295,63 @@ export default function WorkSchedules({ isAdmin }) {
                 )}
               </div>
 
-              {isAdmin && (
-                <div className="schedule-actions">
-                  <button
-                    className="outline-button"
-                    onClick={() => openEditForm(item)}
-                    aria-label="Edit schedule"
-                  >
-                    <Pencil size={15} />
-                  </button>
-                  <button
-                    className="outline-button"
-                    onClick={() => handleDelete(item)}
-                    aria-label="Delete schedule"
-                  >
-                    <Trash2 size={15} />
-                  </button>
-                </div>
-              )}
-            </article>
-          ))}
-        </div>
+
+<article className="schedule-card" key={item.id}>
+  <div className="schedule-info">
+    <div className="schedule-date">
+      {formatDate(item.event_date)}
+      {item.event_time && item.category !== 'Flight' && (
+        <> · {item.event_time.slice(0, 5)} GMT+8</>
       )}
+    </div>
+
+    <div className="schedule-card-top">
+      <span className="schedule-participant">
+        {item.participants}
+      </span>
+      <span className={`schedule-category ${item.category === 'Flight' ? 'flight' : ''}`}>
+        {item.category === 'Flight' ? '✈ Flight' : item.category}
+      </span>
+    </div>
+
+    <h3>{item.category === 'Flight' ? 'Flight' : item.title}</h3>
+
+    {item.category === 'Flight' ? (
+      item.notes && (
+        <p className="schedule-detail">{item.notes}</p>
+      )
+    ) : (
+      <>
+        {item.location && (
+          <p className="schedule-detail">{item.location}</p>
+        )}
+        {item.notes && (
+          <p className="schedule-notes">{item.notes}</p>
+        )}
+      </>
+    )}
+  </div>
+
+  {isAdmin && (
+    <div className="schedule-actions">
+      <button
+        className="outline-button"
+        onClick={() => openEditForm(item)}
+        aria-label="Edit schedule"
+      >
+        <Pencil size={15} />
+      </button>
+      <button
+        className="outline-button"
+        onClick={() => handleDelete(item)}
+        aria-label="Delete schedule"
+      >
+        <Trash2 size={15} />
+      </button>
+    </div>
+  )}
+</article>
+
 
       {modalOpen && isAdmin && (
         <div className="schedule-modal-overlay">
