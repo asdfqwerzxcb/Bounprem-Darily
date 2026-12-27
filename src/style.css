@@ -1869,3 +1869,15 @@ h1 em {
   background: #F0ECE6 !important;
   color: #555555 !important;
 }
+/* Update Social tag color */
+.schedule-category.tag-social {
+  background: #F3F0E3 !important;
+  color: #555555 !important;
+}
+
+.calendar-event-social,
+.calendar-detail-category.calendar-event-social,
+.calendar-filter.calendar-event-social {
+  background: #F3F0E3 !important;
+  color: #555555 !important;
+}
