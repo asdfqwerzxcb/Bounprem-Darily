@@ -1,7 +1,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react'
 import { supabase } from './supabase'
-import { Plus, Search, Pencil, Trash2, X, ExternalLink } from 'lucide-react'
+import { Plus, Search, Pencil, Trash2, X } from 'lucide-react'
 
 const categories = [
   'Fan Meeting',
@@ -16,6 +16,7 @@ const participants = ['Boun', 'Prem', 'BounPrem']
 
 const emptyForm = {
   event_date: '',
+  end_date: '',
   event_time: '',
   category: 'Fan Meeting',
   title: '',
@@ -28,12 +29,18 @@ const emptyForm = {
 function formatDate(value) {
   if (!value) return ''
 
-  const date = new Date(value + 'T00:00:00')
-  const year = date.getFullYear()
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-  const day = String(date.getDate()).padStart(2, '0')
-
+  const [year, month, day] = value.split('-')
   return `${year}/${month}/${day}`
+}
+
+function formatDateRange(start, end) {
+  if (!start) return ''
+
+  if (!end || end === start) {
+    return formatDate(start)
+  }
+
+  return `${formatDate(start)} – ${formatDate(end)}`
 }
 
 function formatExternalUrl(value) {
@@ -136,6 +143,7 @@ export default function WorkSchedules({ isAdmin }) {
 
     setForm({
       event_date: item.event_date || '',
+      end_date: item.end_date || '',
       event_time: item.event_time || '',
       category: item.category || 'Fan Meeting',
       title: item.title || '',
@@ -164,8 +172,22 @@ export default function WorkSchedules({ isAdmin }) {
     try {
       const isFlight = form.category === 'Flight'
 
+      if (
+        !form.event_date ||
+        (!isFlight && !form.title.trim())
+      ) {
+        setError('Please complete the required fields.')
+        return
+      }
+
+      if (form.end_date && form.end_date < form.event_date) {
+        setError('End Date cannot be earlier than Start Date.')
+        return
+      }
+
       const record = {
         event_date: form.event_date,
+        end_date: form.end_date || null,
         event_time: isFlight ? null : (form.event_time || null),
         category: form.category,
         title: isFlight ? 'Flight' : form.title.trim(),
@@ -173,11 +195,6 @@ export default function WorkSchedules({ isAdmin }) {
         participants: form.participants,
         notes: form.notes.trim() || null,
         event_url: form.event_url.trim() || null,
-      }
-
-      if (!record.event_date || (!isFlight && !record.title)) {
-        setError('Please complete the required fields.')
-        return
       }
 
       const result = editingId
@@ -318,7 +335,7 @@ export default function WorkSchedules({ isAdmin }) {
           {filteredSchedules.map(item => (
             <article className="schedule-card" key={item.id}>
               <div className="schedule-date">
-                {formatDate(item.event_date)}
+                {formatDateRange(item.event_date, item.end_date)}
                 {item.event_time && item.category !== 'Flight' && (
                   <> · {item.event_time.slice(0, 5)} GMT+8</>
                 )}
@@ -363,21 +380,21 @@ export default function WorkSchedules({ isAdmin }) {
                   </>
                 )}
 
-{item.event_url && (
-  <a
-    className="schedule-link"
-    href={formatExternalUrl(item.event_url)}
-    target="_blank"
-    rel="noopener noreferrer"
-    style={{
-      fontSize: '11px',
-      fontWeight: 400,
-      wordBreak: 'break-all',
-    }}
-  >
-    {item.event_url}
-  </a>
-)}
+                {item.event_url && (
+                  <a
+                    className="schedule-link"
+                    href={formatExternalUrl(item.event_url)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      fontSize: '11px',
+                      fontWeight: 400,
+                      wordBreak: 'break-all',
+                    }}
+                  >
+                    {item.event_url}
+                  </a>
+                )}
               </div>
 
               {isAdmin && (
@@ -421,14 +438,31 @@ export default function WorkSchedules({ isAdmin }) {
 
             <div className="schedule-form-fields">
               <label>
-                Date *
+                Start Date *
                 <input
                   type="date"
                   value={form.event_date}
-                  onChange={event =>
-                    updateForm('event_date', event.target.value)
-                  }
+                  onChange={event => {
+                    const value = event.target.value
+                    updateForm('event_date', value)
+
+                    if (form.end_date && form.end_date < value) {
+                      updateForm('end_date', '')
+                    }
+                  }}
                   required
+                />
+              </label>
+
+              <label>
+                End Date (Optional)
+                <input
+                  type="date"
+                  value={form.end_date}
+                  min={form.event_date || undefined}
+                  onChange={event =>
+                    updateForm('end_date', event.target.value)
+                  }
                 />
               </label>
 
