@@ -1783,3 +1783,23 @@ h1 em {
   background: #E9E3DA;
   color: #75695D;
 }
+
+/* Rounded pill backgrounds for calendar event labels */
+.calendar-day-events {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.calendar-event {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  padding: 3px 7px;
+  border-radius: 20px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  box-sizing: border-box;
+  line-height: 1.5;
+}
