@@ -333,7 +333,7 @@ export default function Calendar() {
                   <button
                     type="button"
                     key={category}
-                    className={`calendar-filter ${isActive ? 'active' : 'inactive'}`}
+                    className={`calendar-filter ${categoryColors[category]} ${isActive ? 'active' : 'inactive'}`}
                     onClick={() => toggleCategory(category)}
                     aria-pressed={isActive}
                     title={isActive ? `Hide ${categoryLabels[category]}` : `Show ${categoryLabels[category]}`}
@@ -447,9 +447,15 @@ function CalendarEventDetail({ event }) {
       <h3>{event.title}</h3>
 
       <div className="calendar-detail-meta">
-        <span className="calendar-detail-person">
-          {event.person}
-        </span>
+       <span className={`calendar-detail-person ${
+  event.person === 'Boun'
+    ? 'person-boun'
+    : event.person === 'Prem'
+      ? 'person-prem'
+      : 'person-duo'
+}`}>
+  {event.person}
+</span>
 
         <span
           className={`calendar-detail-category ${categoryColors[event.category]}`}
