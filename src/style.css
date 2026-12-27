@@ -1803,3 +1803,34 @@ h1 em {
   box-sizing: border-box;
   line-height: 1.5;
 }
+
+/* Clear selected and unselected category filters */
+.calendar-filter {
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.calendar-filter.active {
+  opacity: 1;
+  font-weight: 700;
+  filter: none;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.calendar-filter.inactive {
+  opacity: 1;
+  background: #F2F1EF !important;
+  color: #B5B2AE !important;
+  border-color: #E8E6E2;
+  box-shadow: none;
+}
+
+.calendar-filter.inactive .calendar-legend-dot {
+  opacity: 0.3;
+  filter: grayscale(1);
+}
+
+.calendar-filter.active .calendar-legend-dot {
+  opacity: 1;
+  filter: none;
+}
