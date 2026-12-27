@@ -1553,3 +1553,116 @@ h1 em {
     font-size: 19px;
   }
 }
+
+/* Calendar category filter buttons */
+.calendar-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 11px;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  background: transparent;
+  color: #66615b;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.calendar-filter.active {
+  background: #faf9f7;
+  border-color: #eeeae5;
+  opacity: 1;
+}
+
+.calendar-filter.inactive {
+  opacity: 0.35;
+  background: transparent;
+  border-color: transparent;
+}
+
+.calendar-filter:hover {
+  background: #f5f3ef;
+  opacity: 1;
+}
+
+.calendar-filter .calendar-legend-dot {
+  flex-shrink: 0;
+}
+
+/* Calendar event detail layout */
+.calendar-event-detail {
+  padding: 4px 0;
+}
+
+.calendar-event-detail h3 {
+  margin: 0 0 16px;
+  color: #393936;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.calendar-detail-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.calendar-detail-person,
+.calendar-detail-category {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.calendar-detail-person {
+  color: #716b83;
+  background: #eeeaf5;
+}
+
+.calendar-detail-category {
+  color: #5e7160;
+}
+
+.calendar-detail-category.calendar-event-work {
+  background: #e4f0e4;
+  color: #58775a;
+}
+
+.calendar-detail-category.calendar-event-flight {
+  background: #eceef0;
+  color: #6e747b;
+}
+
+.calendar-detail-category.calendar-event-social {
+  background: #e5f0f8;
+  color: #54758e;
+}
+
+.calendar-detail-category.calendar-event-private {
+  background: #f0ece6;
+  color: #817568;
+}
+
+.calendar-detail-secondary {
+  margin: 10px 0 0;
+  color: #77716a;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.calendar-event-detail .source-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  font-size: 12px;
+}
