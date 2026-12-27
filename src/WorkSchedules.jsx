@@ -263,94 +263,67 @@ export default function WorkSchedules({ isAdmin }) {
           </span>
         </div>
       ) : (
-        <div className="schedule-list">
-          {filteredSchedules.map(item => (
-            <article className="schedule-card" key={item.id}>
-              <div className="schedule-date">
-                {formatDate(item.event_date)}
-              </div>
 
-              <div className="schedule-info">
-                <div className="schedule-card-top">
-                  <span className={`schedule-category ${item.category === 'Flight' ? 'flight' : ''}`}>
-                    {item.category === 'Flight' ? '✈ Flight' : item.category}
-                  </span>
-                  <span className="schedule-participant">
-                    {item.participants}
-                  </span>
-                </div>
+<div className="schedule-list">
+  {filteredSchedules.map(item => (
+    <article className="schedule-card" key={item.id}>
+      <div className="schedule-info">
+        <div className="schedule-date">
+          {formatDate(item.event_date)}
+          {item.event_time && item.category !== 'Flight' && (
+            <> · {item.event_time.slice(0, 5)} GMT+8</>
+          )}
+        </div>
 
-                <h3>{item.title}</h3>
+        <div className="schedule-card-top">
+          <span className="schedule-participant">
+            {item.participants}
+          </span>
+          <span className={`schedule-category ${item.category === 'Flight' ? 'flight' : ''}`}>
+            {item.category === 'Flight' ? '✈ Flight' : item.category}
+          </span>
+        </div>
 
-                {item.event_time && (
-                  <p className="schedule-detail">Time: {item.event_time.slice(0, 5)}</p>
-                )}
+        <h3>{item.category === 'Flight' ? 'Flight' : item.title}</h3>
 
-                {item.location && (
-                  <p className="schedule-detail">Location: {item.location}</p>
-                )}
+        {item.category === 'Flight' ? (
+          item.notes && (
+            <p className="schedule-detail">{item.notes}</p>
+          )
+        ) : (
+          <>
+            {item.location && (
+              <p className="schedule-detail">{item.location}</p>
+            )}
+            {item.notes && (
+              <p className="schedule-notes">{item.notes}</p>
+            )}
+          </>
+        )}
+      </div>
 
-                {item.notes && (
-                  <p className="schedule-notes">{item.notes}</p>
-                )}
-              </div>
-
-
-<article className="schedule-card" key={item.id}>
-  <div className="schedule-info">
-    <div className="schedule-date">
-      {formatDate(item.event_date)}
-      {item.event_time && item.category !== 'Flight' && (
-        <> · {item.event_time.slice(0, 5)} GMT+8</>
+      {isAdmin && (
+        <div className="schedule-actions">
+          <button
+            className="outline-button"
+            onClick={() => openEditForm(item)}
+            aria-label="Edit schedule"
+          >
+            <Pencil size={15} />
+          </button>
+          <button
+            className="outline-button"
+            onClick={() => handleDelete(item)}
+            aria-label="Delete schedule"
+          >
+            <Trash2 size={15} />
+          </button>
+        </div>
       )}
-    </div>
+    </article>
+  ))}
+</div>
 
-    <div className="schedule-card-top">
-      <span className="schedule-participant">
-        {item.participants}
-      </span>
-      <span className={`schedule-category ${item.category === 'Flight' ? 'flight' : ''}`}>
-        {item.category === 'Flight' ? '✈ Flight' : item.category}
-      </span>
-    </div>
-
-    <h3>{item.category === 'Flight' ? 'Flight' : item.title}</h3>
-
-    {item.category === 'Flight' ? (
-      item.notes && (
-        <p className="schedule-detail">{item.notes}</p>
-      )
-    ) : (
-      <>
-        {item.location && (
-          <p className="schedule-detail">{item.location}</p>
-        )}
-        {item.notes && (
-          <p className="schedule-notes">{item.notes}</p>
-        )}
-      </>
-    )}
-  </div>
-
-  {isAdmin && (
-    <div className="schedule-actions">
-      <button
-        className="outline-button"
-        onClick={() => openEditForm(item)}
-        aria-label="Edit schedule"
-      >
-        <Pencil size={15} />
-      </button>
-      <button
-        className="outline-button"
-        onClick={() => handleDelete(item)}
-        aria-label="Delete schedule"
-      >
-        <Trash2 size={15} />
-      </button>
-    </div>
-  )}
-</article>
 
 
       {modalOpen && isAdmin && (
