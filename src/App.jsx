@@ -4,6 +4,7 @@ import LoginForm, { useAuth } from './Auth'
 import WorkSchedules from './WorkSchedules'
 import SocialPrivate from './SocialPrivate'
 import Calendar from './Calendar'
+import { supabase } from './supabase'
 import {
   Home,
   CalendarDays,
@@ -11,6 +12,8 @@ import {
   Heart,
   Menu,
   X,
+  Upload,
+  Image as ImageIcon,
 } from 'lucide-react'
 
 const navItems = [
@@ -19,6 +22,24 @@ const navItems = [
   { id: 'work', label: 'Work Schedules', icon: BriefcaseBusiness },
   { id: 'social', label: 'Social & Private', icon: Heart },
 ]
+
+const PHOTO_BUCKET = 'homepage-photos'
+const PHOTO_PATH = 'homepage-photo'
+
+function getLocalDateString(date) {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+
+  return `${year}-${month}-${day}`
+}
+
+function formatUpcomingDate(value) {
+  if (!value) return ''
+
+  const [year, month, day] = value.split('-')
+  return `${year}/${month}/${day}`
+}
 
 function App() {
   const {
@@ -32,11 +53,177 @@ function App() {
   const [page, setPage] = useState('home')
   const [menuOpen, setMenuOpen] = useState(false)
 
+  const [upcomingWork, setUpcomingWork] = useState([])
+  const [upcomingLoading, setUpcomingLoading] = useState(true)
+
+  const [homepagePhoto, setHomepagePhoto] = useState('')
+  const [photoUploading, setPhotoUploading] = useState(false)
+
+  const [yearlyStats, setYearlyStats] = useState({
+    joint: 0,
+    boun: 0,
+    prem: 0,
+    socialBoun: 0,
+    socialPrem: 0,
+  })
+
   useEffect(() => {
     if (window.location.hash.includes('type=recovery')) {
       setLoginOpen(true)
     }
   }, [])
+
+  useEffect(() => {
+    async function loadHomepageData() {
+      const today = new Date()
+      const endDate = new Date(today)
+      endDate.setDate(today.getDate() + 6)
+
+      const start = getLocalDateString(today)
+      const end = getLocalDateString(endDate)
+
+      const currentYear = today.getFullYear()
+      const yearStart = `${currentYear}-01-01`
+      const yearEnd = `${currentYear}-12-31`
+
+      const [
+        upcomingResult,
+        schedulesResult,
+        socialResult,
+        photoResult,
+      ] = await Promise.all([
+        supabase
+          .from('schedules')
+          .select('*')
+          .gte('event_date', start)
+          .lte('event_date', end)
+          .order('event_date', { ascending: true })
+          .order('event_time', { ascending: true }),
+
+        supabase
+          .from('schedules')
+          .select('event_date, category, participants')
+          .gte('event_date', yearStart)
+          .lte('event_date', yearEnd),
+
+        supabase
+          .from('social_posts')
+          .select('publish_date, idol')
+          .gte('publish_date', yearStart)
+          .lte('publish_date', yearEnd),
+
+        supabase.storage
+          .from(PHOTO_BUCKET)
+          .list('', { search: PHOTO_PATH, limit: 1 }),
+      ])
+
+      if (upcomingResult.error) {
+        console.error('Failed to load upcoming work:', upcomingResult.error)
+        setUpcomingWork([])
+      } else {
+        setUpcomingWork(upcomingResult.data || [])
+      }
+
+      setUpcomingLoading(false)
+
+      if (schedulesResult.error) {
+        console.error('Failed to load yearly schedules:', schedulesResult.error)
+      }
+
+      if (socialResult.error) {
+        console.error('Failed to load yearly social posts:', socialResult.error)
+      }
+
+      const schedules = schedulesResult.data || []
+      const socialPosts = socialResult.data || []
+
+      setYearlyStats({
+        joint: schedules.filter(item =>
+          item.category !== 'Flight' &&
+          item.participants === 'BounPrem'
+        ).length,
+
+        boun: schedules.filter(item =>
+          item.category !== 'Flight' &&
+          item.participants === 'Boun'
+        ).length,
+
+        prem: schedules.filter(item =>
+          item.category !== 'Flight' &&
+          item.participants === 'Prem'
+        ).length,
+
+        socialBoun: socialPosts.filter(item =>
+          item.idol === 'Boun'
+        ).length,
+
+        socialPrem: socialPosts.filter(item =>
+          item.idol === 'Prem'
+        ).length,
+      })
+
+      if (photoResult.error) {
+        console.error('Failed to load homepage photo:', photoResult.error)
+      } else {
+        const photoExists = (photoResult.data || []).some(
+          file => file.name === PHOTO_PATH
+        )
+
+        if (photoExists) {
+          const { data } = supabase.storage
+            .from(PHOTO_BUCKET)
+            .getPublicUrl(PHOTO_PATH)
+
+          setHomepagePhoto(`${data.publicUrl}?t=${Date.now()}`)
+        }
+      }
+    }
+
+    loadHomepageData()
+  }, [])
+
+  const handlePhotoUpload = async (event) => {
+    const file = event.target.files?.[0]
+
+    if (!file) return
+
+    if (!file.type.startsWith('image/')) {
+      alert('Please select an image file.')
+      event.target.value = ''
+      return
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      alert('Image size must be smaller than 10 MB.')
+      event.target.value = ''
+      return
+    }
+
+    setPhotoUploading(true)
+
+    const { error } = await supabase.storage
+      .from(PHOTO_BUCKET)
+      .upload(PHOTO_PATH, file, {
+        upsert: true,
+        contentType: file.type,
+        cacheControl: '0',
+      })
+
+    if (error) {
+      console.error('Photo upload failed:', error)
+      alert(`Photo upload failed: ${error.message}`)
+    } else {
+      const { data } = supabase.storage
+        .from(PHOTO_BUCKET)
+        .getPublicUrl(PHOTO_PATH)
+
+      setHomepagePhoto(`${data.publicUrl}?t=${Date.now()}`)
+      alert('Homepage photo updated successfully!')
+    }
+
+    setPhotoUploading(false)
+    event.target.value = ''
+  }
 
   const changePage = (id) => {
     setPage(id)
@@ -167,12 +354,39 @@ function App() {
               </section>
 
               <section className="couple-photo">
-                <div className="photo-placeholder">
-                  <div className="photo-heart">♡</div>
-                  <h2>Our Favorite Moments</h2>
-                  <p>Upload your favorite BounPrem photo here</p>
-                  <span>HOMEPAGE PHOTO</span>
-                </div>
+                {homepagePhoto ? (
+                  <img
+                    className="homepage-photo-image"
+                    src={homepagePhoto}
+                    alt="BounPrem favorite moments"
+                  />
+                ) : (
+                  <div className="photo-placeholder">
+                    <div className="photo-heart">♡</div>
+                    <h2>Our Favorite Moments</h2>
+                    <p>Upload your favorite BounPrem photo here</p>
+                    <span>HOMEPAGE PHOTO</span>
+                  </div>
+                )}
+
+                {isAdmin && (
+                  <label className="homepage-photo-upload">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handlePhotoUpload}
+                      disabled={photoUploading}
+                    />
+                    {photoUploading ? (
+                      <>Uploading...</>
+                    ) : (
+                      <>
+                        <Upload size={15} />
+                        {homepagePhoto ? 'Change Photo' : 'Upload Photo'}
+                      </>
+                    )}
+                  </label>
+                )}
               </section>
 
               <section className="section-block">
@@ -190,13 +404,55 @@ function App() {
                   </button>
                 </div>
 
-                <div className="empty-state">
-                  <CalendarDays size={23} />
-                  <p>No Upcoming Events</p>
-                  <span>
-                    Your upcoming schedules will appear here.
-                  </span>
-                </div>
+                {upcomingLoading ? (
+                  <div className="empty-state">
+                    <p>Loading...</p>
+                  </div>
+                ) : upcomingWork.length === 0 ? (
+                  <div className="empty-state">
+                    <CalendarDays size={23} />
+                    <p>No Upcoming Events</p>
+                    <span>
+                      Your upcoming schedules will appear here.
+                    </span>
+                  </div>
+                ) : (
+                  <div className="upcoming-list">
+                    {upcomingWork.map(item => (
+                      <div className="upcoming-item" key={item.id}>
+                        <div className="upcoming-date">
+                          {formatUpcomingDate(item.event_date)}
+                        </div>
+
+                        <div className="upcoming-info">
+                          <h3>
+                            {item.category === 'Flight'
+                              ? 'Flight'
+                              : item.title}
+                          </h3>
+
+                          <div className="upcoming-meta">
+                            <span>{item.participants}</span>
+
+                            {item.event_time && (
+                              <span>{item.event_time.slice(0, 5)}</span>
+                            )}
+
+                            {item.location && (
+                              <span>{item.location}</span>
+                            )}
+                          </div>
+                        </div>
+
+                        <span className={`upcoming-category ${
+                          item.category === 'Flight' ? 'flight' : 'work'
+                        }`}>
+                          {item.category}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </section>
 
               <section className="section-block">
@@ -214,7 +470,7 @@ function App() {
                 <div className="stats-grid">
                   <div className="stat-card joint">
                     <span className="stat-label">BOUNPREM JOINT</span>
-                    <strong>0</strong>
+                    <strong>{yearlyStats.joint}</strong>
                     <span className="stat-caption">
                       Joint schedules
                     </span>
@@ -222,7 +478,7 @@ function App() {
 
                   <div className="stat-card boun">
                     <span className="stat-label">BOUN SOLO</span>
-                    <strong>0</strong>
+                    <strong>{yearlyStats.boun}</strong>
                     <span className="stat-caption">
                       Individual schedules
                     </span>
@@ -230,7 +486,7 @@ function App() {
 
                   <div className="stat-card prem">
                     <span className="stat-label">PREM SOLO</span>
-                    <strong>0</strong>
+                    <strong>{yearlyStats.prem}</strong>
                     <span className="stat-caption">
                       Individual schedules
                     </span>
@@ -238,7 +494,7 @@ function App() {
 
                   <div className="stat-card social-boun">
                     <span className="stat-label">BOUN SOCIAL</span>
-                    <strong>0</strong>
+                    <strong>{yearlyStats.socialBoun}</strong>
                     <span className="stat-caption">
                       Social media posts
                     </span>
@@ -246,7 +502,7 @@ function App() {
 
                   <div className="stat-card social-prem">
                     <span className="stat-label">PREM SOCIAL</span>
-                    <strong>0</strong>
+                    <strong>{yearlyStats.socialPrem}</strong>
                     <span className="stat-caption">
                       Social media posts
                     </span>
