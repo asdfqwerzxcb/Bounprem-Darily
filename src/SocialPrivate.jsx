@@ -43,83 +43,8 @@ function formatDate(value) {
   })
 }
 
-function getPublicImage(path) {
-  return supabase.storage
-    .from('diary-images')
-    .getPublicUrl(path).data.publicUrl
-}
 
-function compressImage(file) {
-  return new Promise((resolve, reject) => {
-    const image = new Image()
-    const objectUrl = URL.createObjectURL(file)
 
-    image.onload = () => {
-      const maxSize = 1600
-      const scale = Math.min(
-        1,
-        maxSize / Math.max(image.width, image.height)
-      )
-
-      const canvas = document.createElement('canvas')
-      canvas.width = Math.round(image.width * scale)
-      canvas.height = Math.round(image.height * scale)
-
-      const context = canvas.getContext('2d')
-      context.drawImage(image, 0, 0, canvas.width, canvas.height)
-
-      canvas.toBlob(
-        blob => {
-          URL.revokeObjectURL(objectUrl)
-
-          if (!blob) {
-            reject(new Error('Image compression failed.'))
-            return
-          }
-
-          resolve(
-            new File(
-              [blob],
-              `${Date.now()}.webp`,
-              { type: 'image/webp' }
-            )
-          )
-        },
-        'image/webp',
-        0.82
-      )
-    }
-
-    image.onerror = () => {
-      URL.revokeObjectURL(objectUrl)
-      reject(new Error('Unable to read image.'))
-    }
-
-    image.src = objectUrl
-  })
-}
-
-async function uploadImages(files, folder) {
-  const paths = []
-
-  for (const originalFile of files) {
-    const file = await compressImage(originalFile)
-    const path = `${folder}/${Date.now()}-${Math.random()
-      .toString(36).slice(2)}.webp`
-
-    const { error } = await supabase.storage
-      .from('diary-images')
-      .upload(path, file, {
-        contentType: 'image/webp',
-        upsert: false,
-      })
-
-    if (error) throw error
-    paths.push(path)
-  }
-
-  return paths
-}
 
 export default function SocialPrivate({ isAdmin }) {
   const [socialPosts, setSocialPosts] = useState([])
@@ -132,10 +57,7 @@ export default function SocialPrivate({ isAdmin }) {
   const [recordType, setRecordType] = useState('Social Media')
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState(emptyForm)
-  const [selectedFiles, setSelectedFiles] = useState([])
-  const [currentImages, setCurrentImages] = useState([])
-  const [removedImages, setRemovedImages] = useState([])
-
+ 
   const [search, setSearch] = useState('')
   const [yearFilter, setYearFilter] = useState('All')
   const [monthFilter, setMonthFilter] = useState('All')
@@ -247,9 +169,6 @@ export default function SocialPrivate({ isAdmin }) {
     setEditing(null)
     setRecordType('Social Media')
     setForm({ ...emptyForm, date: getToday() })
-    setSelectedFiles([])
-    setCurrentImages([])
-    setRemovedImages([])
     setError('')
     setModalOpen(true)
   }
@@ -267,9 +186,6 @@ export default function SocialPrivate({ isAdmin }) {
       source_url: item.source_url || '',
     })
 
-    setSelectedFiles([])
-    setCurrentImages(item.image_paths || [])
-    setRemovedImages([])
     setError('')
     setModalOpen(true)
   }
@@ -283,16 +199,8 @@ export default function SocialPrivate({ isAdmin }) {
     setError('')
 
     try {
-      const folder = recordType === 'Social Media'
-        ? 'social'
-        : 'private'
-
-      const newPaths = await uploadImages(selectedFiles, folder)
-      const imagePaths = [...currentImages, ...newPaths]
-
       const common = {
         source_url: form.source_url.trim() || null,
-        image_paths: imagePaths,
       }
 
       let result
@@ -326,11 +234,6 @@ export default function SocialPrivate({ isAdmin }) {
 
       if (result.error) throw result.error
 
-      if (removedImages.length) {
-        await supabase.storage
-          .from('diary-images')
-          .remove(removedImages)
-      }
 
       setModalOpen(false)
       setEditing(null)
@@ -365,11 +268,6 @@ export default function SocialPrivate({ isAdmin }) {
       return
     }
 
-    if (item.image_paths?.length) {
-      await supabase.storage
-        .from('diary-images')
-        .remove(item.image_paths)
-    }
 
     await loadRecords()
   }
@@ -561,8 +459,6 @@ export default function SocialPrivate({ isAdmin }) {
                   onChange={event => {
                     setRecordType(event.target.value)
                     setForm({ ...emptyForm, date: getToday() })
-                    setSelectedFiles([])
-                    setCurrentImages([])
                   }}
                 >
                   <option value="Social Media">Social Media</option>
@@ -646,20 +542,6 @@ export default function SocialPrivate({ isAdmin }) {
 
           
 
-            {currentImages.length > 0 && (
-              <div className="social-image-grid">
-                {currentImages.map(path => (
-                  <div className="editable-image" key={path}>
-                    <img src={getPublicImage(path)} alt="" />
-                    <button
-                      type="button"
-                      className="icon-button"
-                      onClick={() => {
-                        setCurrentImages(previous =>
-                          previous.filter(item => item !== path)
-                        )
-                        setRemovedImages(previous => [...previous, path])
-                      }}
                     >
                       <X size={15} />
                     </button>
@@ -668,9 +550,6 @@ export default function SocialPrivate({ isAdmin }) {
               </div>
             )}
 
-            {selectedFiles.length > 0 && (
-              <p>{selectedFiles.length} new image(s) selected.</p>
-            )}
 
             {error && <div className="error-message">{error}</div>}
 
