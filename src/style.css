@@ -951,10 +951,10 @@ h1 em {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  padding: 12px 16px;
+  padding: 8px 12px;
   background: white;
   border: 1px solid #eee5eb;
-  border-radius: 12px;
+  border-radius: 10px;
 }
 
 .schedule-date {
@@ -971,8 +971,8 @@ h1 em {
 .schedule-card-top {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 4px;
+  gap: 10px;
+  margin-bottom: 8px;
 }
 
 .schedule-category,
