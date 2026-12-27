@@ -959,31 +959,31 @@ h1 em {
 
 .schedule-date {
   min-width: 115px;
+  margin-bottom: 12px;
   color: #8b7180;
   font-size: 14px;
-}
-
-.schedule-info {
-  flex: 1;
-  min-width: 0;
+  line-height: 1.5;
 }
 
 .schedule-card-top {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-bottom: 8px;
+  margin-bottom: 14px;
 }
 
-.schedule-category,
-.schedule-participant {
-  padding: 5px 10px;
-  border-radius: 20px;
-  background: #f8edf3;
-  color: #9a587b;
-  font-size: 12px;
+.schedule-info h3 {
+  margin: 0 0 12px;
+  line-height: 1.4;
 }
 
+.schedule-detail,
+.schedule-notes {
+  margin: 0 0 8px;
+  color: #777;
+  font-size: 14px;
+  line-height: 1.5;
+}
 .schedule-category.flight {
   background: #fff3dd;
   color: #a87528;
