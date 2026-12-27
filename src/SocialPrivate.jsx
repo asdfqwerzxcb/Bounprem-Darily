@@ -441,15 +441,23 @@ export default function SocialPrivate({ isAdmin }) {
 
               <div className="schedule-info">
                 <div className="schedule-card-top">
-                  <span className="schedule-category">
-                    {item._kind}
-                  </span>
+<span className={`schedule-category ${
+  item._kind === 'Social Media' ? 'tag-social' : 'tag-private'
+}`}>
+  {item._kind}
+</span>
 
-                  <span className="schedule-participant">
-                    {item._kind === 'Social Media'
-                      ? `${item.idol} · ${item.platform}`
-                      : item.type}
-                  </span>
+<span className={`schedule-participant ${
+  item._person === 'Boun'
+    ? 'tag-boun'
+    : item._person === 'Prem'
+      ? 'tag-prem'
+      : 'tag-duo'
+}`}>
+  {item._kind === 'Social Media'
+    ? `${item.idol} · ${item.platform}`
+    : item.type}
+</span>
                 </div>
 
                 {item._text && (
