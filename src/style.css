@@ -1881,3 +1881,132 @@ h1 em {
   background: #F3F0E3 !important;
   color: #555555 !important;
 }
+
+/* Homepage Photo */
+.couple-photo {
+  position: relative;
+  overflow: hidden;
+}
+
+.homepage-photo-image {
+  display: block;
+  width: 100%;
+  height: 360px;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 16px;
+}
+
+.homepage-photo-upload {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 15px;
+  border-radius: 30px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #665653;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+  transition: background 0.2s ease;
+}
+
+.homepage-photo-upload:hover {
+  background: #fff;
+}
+
+.homepage-photo-upload input {
+  display: none;
+}
+
+.homepage-photo-upload:has(input:disabled) {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+/* Homepage - Upcoming Work */
+.upcoming-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.upcoming-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
+  background: #fff;
+  border: 1px solid #eeeae7;
+  border-radius: 12px;
+}
+
+.upcoming-date {
+  flex-shrink: 0;
+  min-width: 90px;
+  color: #8b7773;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.upcoming-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.upcoming-info h3 {
+  margin: 0 0 6px;
+  color: #45413f;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.upcoming-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: #99918d;
+  font-size: 12px;
+}
+
+.upcoming-category {
+  flex-shrink: 0;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  color: #555;
+  background: #e4f0e4;
+}
+
+.upcoming-category.flight {
+  background: #eceef0;
+}
+
+@media (max-width: 600px) {
+  .homepage-photo-image {
+    height: 230px;
+  }
+
+  .upcoming-item {
+    gap: 10px;
+    padding: 13px 12px;
+  }
+
+  .upcoming-date {
+    min-width: 76px;
+    font-size: 11px;
+  }
+
+  .upcoming-meta {
+    gap: 7px;
+  }
+
+  .upcoming-category {
+    font-size: 10px;
+    padding: 4px 7px;
+  }
+}
