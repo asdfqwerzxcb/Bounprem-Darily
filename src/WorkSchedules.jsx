@@ -72,6 +72,7 @@ export default function WorkSchedules({ isAdmin }) {
   const filteredSchedules = useMemo(() => {
     return schedules.filter(item => {
       const date = new Date(item.event_date + 'T00:00:00')
+
       const matchesSearch = [
         item.title,
         item.notes,
@@ -184,6 +185,7 @@ export default function WorkSchedules({ isAdmin }) {
 
   function formatDate(value) {
     if (!value) return ''
+
     return new Date(value + 'T00:00:00').toLocaleDateString('en-US', {
       month: 'short',
       day: 'numeric',
@@ -202,14 +204,14 @@ export default function WorkSchedules({ isAdmin }) {
           </p>
         </div>
 
-{isAdmin && (
-  <button
-    className="primary-button"
-    onClick={openAddForm}
-  >
-    <Plus size={17} /> Add Schedule
-  </button>
-)}
+        {isAdmin && (
+          <button
+            className="primary-button"
+            onClick={openAddForm}
+          >
+            <Plus size={17} /> Add Schedule
+          </button>
+        )}
       </div>
 
       <div className="schedule-filters">
@@ -222,12 +224,20 @@ export default function WorkSchedules({ isAdmin }) {
           />
         </div>
 
-        <select value={yearFilter} onChange={event => setYearFilter(event.target.value)}>
+        <select
+          value={yearFilter}
+          onChange={event => setYearFilter(event.target.value)}
+        >
           <option value="All">All Years</option>
-          {years.map(year => <option key={year} value={year}>{year}</option>)}
+          {years.map(year => (
+            <option key={year} value={year}>{year}</option>
+          ))}
         </select>
 
-        <select value={monthFilter} onChange={event => setMonthFilter(event.target.value)}>
+        <select
+          value={monthFilter}
+          onChange={event => setMonthFilter(event.target.value)}
+        >
           <option value="All">All Months</option>
           {Array.from({ length: 12 }, (_, i) => (
             <option key={i + 1} value={String(i + 1)}>
@@ -236,14 +246,24 @@ export default function WorkSchedules({ isAdmin }) {
           ))}
         </select>
 
-        <select value={personFilter} onChange={event => setPersonFilter(event.target.value)}>
+        <select
+          value={personFilter}
+          onChange={event => setPersonFilter(event.target.value)}
+        >
           <option value="All">All Participants</option>
-          {participants.map(person => <option key={person} value={person}>{person}</option>)}
+          {participants.map(person => (
+            <option key={person} value={person}>{person}</option>
+          ))}
         </select>
 
-        <select value={categoryFilter} onChange={event => setCategoryFilter(event.target.value)}>
+        <select
+          value={categoryFilter}
+          onChange={event => setCategoryFilter(event.target.value)}
+        >
           <option value="All">All Categories</option>
-          {categories.map(category => <option key={category} value={category}>{category}</option>)}
+          {categories.map(category => (
+            <option key={category} value={category}>{category}</option>
+          ))}
         </select>
       </div>
 
@@ -263,68 +283,66 @@ export default function WorkSchedules({ isAdmin }) {
           </span>
         </div>
       ) : (
+        <div className="schedule-list">
+          {filteredSchedules.map(item => (
+            <article className="schedule-card" key={item.id}>
+              <div className="schedule-info">
+                <div className="schedule-date">
+                  {formatDate(item.event_date)}
+                  {item.event_time && item.category !== 'Flight' && (
+                    <> · {item.event_time.slice(0, 5)} GMT+8</>
+                  )}
+                </div>
 
-<div className="schedule-list">
-  {filteredSchedules.map(item => (
-    <article className="schedule-card" key={item.id}>
-      <div className="schedule-info">
-        <div className="schedule-date">
-          {formatDate(item.event_date)}
-          {item.event_time && item.category !== 'Flight' && (
-            <> · {item.event_time.slice(0, 5)} GMT+8</>
-          )}
-        </div>
+                <div className="schedule-card-top">
+                  <span className="schedule-participant">
+                    {item.participants}
+                  </span>
+                  <span className={`schedule-category ${item.category === 'Flight' ? 'flight' : ''}`}>
+                    {item.category === 'Flight' ? '✈ Flight' : item.category}
+                  </span>
+                </div>
 
-        <div className="schedule-card-top">
-          <span className="schedule-participant">
-            {item.participants}
-          </span>
-          <span className={`schedule-category ${item.category === 'Flight' ? 'flight' : ''}`}>
-            {item.category === 'Flight' ? '✈ Flight' : item.category}
-          </span>
-        </div>
+                <h3>{item.category === 'Flight' ? 'Flight' : item.title}</h3>
 
-        <h3>{item.category === 'Flight' ? 'Flight' : item.title}</h3>
+                {item.category === 'Flight' ? (
+                  item.notes && (
+                    <p className="schedule-detail">{item.notes}</p>
+                  )
+                ) : (
+                  <>
+                    {item.location && (
+                      <p className="schedule-detail">{item.location}</p>
+                    )}
+                    {item.notes && (
+                      <p className="schedule-notes">{item.notes}</p>
+                    )}
+                  </>
+                )}
+              </div>
 
-        {item.category === 'Flight' ? (
-          item.notes && (
-            <p className="schedule-detail">{item.notes}</p>
-          )
-        ) : (
-          <>
-            {item.location && (
-              <p className="schedule-detail">{item.location}</p>
-            )}
-            {item.notes && (
-              <p className="schedule-notes">{item.notes}</p>
-            )}
-          </>
-        )}
-      </div>
-
-      {isAdmin && (
-        <div className="schedule-actions">
-          <button
-            className="outline-button"
-            onClick={() => openEditForm(item)}
-            aria-label="Edit schedule"
-          >
-            <Pencil size={15} />
-          </button>
-          <button
-            className="outline-button"
-            onClick={() => handleDelete(item)}
-            aria-label="Delete schedule"
-          >
-            <Trash2 size={15} />
-          </button>
+              {isAdmin && (
+                <div className="schedule-actions">
+                  <button
+                    className="outline-button"
+                    onClick={() => openEditForm(item)}
+                    aria-label="Edit schedule"
+                  >
+                    <Pencil size={15} />
+                  </button>
+                  <button
+                    className="outline-button"
+                    onClick={() => handleDelete(item)}
+                    aria-label="Delete schedule"
+                  >
+                    <Trash2 size={15} />
+                  </button>
+                </div>
+              )}
+            </article>
+          ))}
         </div>
       )}
-    </article>
-  ))}
-</div>
-
-
 
       {modalOpen && isAdmin && (
         <div className="schedule-modal-overlay">
@@ -439,3 +457,4 @@ export default function WorkSchedules({ isAdmin }) {
     </div>
   )
 }
+
