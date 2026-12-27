@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from 'react'
 import LoginForm, { useAuth } from './Auth'
 import WorkSchedules from './WorkSchedules'
@@ -13,7 +12,6 @@ import {
   Menu,
   X,
   Upload,
-  Image as ImageIcon,
 } from 'lucide-react'
 
 const navItems = [
@@ -294,22 +292,26 @@ function App() {
           </button>
 
           <div className="breadcrumb">
-            BounPrem Diary <span>/</span>{' '}
             {navItems.find(n => n.id === page)?.label}
           </div>
 
           <div className="topbar-right">
-            <span className="status-dot" />
-            <span className="topbar-note">PERSONAL ARCHIVE</span>
+            <span className="status-dot desktop-only" />
+
+            <span className="topbar-note desktop-only">
+              PERSONAL ARCHIVE
+            </span>
 
             {session ? (
               <>
-                <span className="topbar-note">
+                <span className="topbar-note desktop-only">
                   {session.user.email}
                 </span>
 
                 {isAdmin && (
-                  <span className="topbar-note">ADMIN</span>
+                  <span className="topbar-note desktop-only">
+                    ADMIN
+                  </span>
                 )}
 
                 <button
