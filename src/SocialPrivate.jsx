@@ -475,8 +475,6 @@ export default function SocialPrivate({ isAdmin }) {
 <article
   className="schedule-card"
   key={`${item._kind}-${item.id}`}
-  onClick={() => setDetailRecord(item)}
-  style={{ cursor: 'pointer' }}
 >
       <div className="schedule-date">
         {formatDate(item._date)}
@@ -646,17 +644,7 @@ export default function SocialPrivate({ isAdmin }) {
               />
             </label>
 
-            <label>
-            Photos
-              <input
-                type="file"
-                accept="image/*"
-                multiple
-                onChange={event =>
-                  setSelectedFiles(Array.from(event.target.files || []))
-                }
-              />
-            </label>
+          
 
             {currentImages.length > 0 && (
               <div className="social-image-grid">
