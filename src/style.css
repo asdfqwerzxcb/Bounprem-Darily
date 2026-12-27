@@ -1666,3 +1666,120 @@ h1 em {
   margin-top: 16px;
   font-size: 12px;
 }
+
+/* Calendar event labels: one line only */
+.calendar-day-events {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.calendar-event {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  box-sizing: border-box;
+  line-height: 1.6;
+}
+
+/* Category colors */
+.calendar-event-work {
+  background-color: #B9DDBB !important;
+  color: #405D43 !important;
+}
+
+.calendar-event-flight {
+  background-color: #D5D9DE !important;
+  color: #59616A !important;
+}
+
+.calendar-event-social {
+  background-color: #BFDDF3 !important;
+  color: #456B85 !important;
+}
+
+.calendar-event-private {
+  background-color: #E9E3DA !important;
+  color: #75695D !important;
+}
+
+/* Detail person tags */
+.calendar-detail-person.person-boun {
+  background: #F5DEDF;
+  color: #A7474D;
+}
+
+.calendar-detail-person.person-prem {
+  background: #DCEAF8;
+  color: #416FAD;
+}
+
+.calendar-detail-person.person-duo {
+  background: #EAE2F2;
+  color: #75618E;
+}
+
+/* Category tags in event details */
+.calendar-detail-category.calendar-event-work {
+  background: #B9DDBB;
+  color: #405D43;
+}
+
+.calendar-detail-category.calendar-event-flight {
+  background: #D5D9DE;
+  color: #59616A;
+}
+
+.calendar-detail-category.calendar-event-social {
+  background: #BFDDF3;
+  color: #456B85;
+}
+
+.calendar-detail-category.calendar-event-private {
+  background: #E9E3DA;
+  color: #75695D;
+}
+
+/* Colored category filter buttons */
+.calendar-filter {
+  border-radius: 20px;
+  padding: 7px 12px;
+  border: 1px solid transparent;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.calendar-filter.active {
+  opacity: 1;
+}
+
+.calendar-filter.inactive {
+  opacity: 0.3;
+}
+
+.calendar-filter:hover {
+  opacity: 1;
+  transform: translateY(-1px);
+}
+
+.calendar-filter.calendar-event-work {
+  background: #B9DDBB;
+  color: #405D43;
+}
+
+.calendar-filter.calendar-event-flight {
+  background: #D5D9DE;
+  color: #59616A;
+}
+
+.calendar-filter.calendar-event-social {
+  background: #BFDDF3;
+  color: #456B85;
+}
+
+.calendar-filter.calendar-event-private {
+  background: #E9E3DA;
+  color: #75695D;
+}
