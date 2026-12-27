@@ -310,13 +310,21 @@ export default function WorkSchedules({ isAdmin }) {
 
               <div className="schedule-info">
                 <div className="schedule-card-top">
-                  <span className="schedule-category">
-                    {item.category === 'Flight' ? '✈ Flight' : item.category}
-                  </span>
+<span className={`schedule-category ${
+  item.category === 'Flight' ? 'tag-flight' : 'tag-work'
+}`}>
+  {item.category === 'Flight' ? '✈ Flight' : item.category}
+</span>
 
-                  <span className="schedule-participant">
-                    {item.participants}
-                  </span>
+<span className={`schedule-participant ${
+  item.participants === 'Boun'
+    ? 'tag-boun'
+    : item.participants === 'Prem'
+      ? 'tag-prem'
+      : 'tag-duo'
+}`}>
+  {item.participants}
+</span>
                 </div>
 
                 <h3 className="schedule-title">
