@@ -542,15 +542,6 @@ export default function SocialPrivate({ isAdmin }) {
 
           
 
-                    >
-                      <X size={15} />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-
-
             {error && <div className="error-message">{error}</div>}
 
             <div className="schedule-form-actions">
