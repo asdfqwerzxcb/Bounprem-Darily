@@ -33,12 +33,23 @@ function getLocalDate(date) {
 function formatDate(value) {
   if (!value) return ''
 
-  return new Date(value + 'T00:00:00').toLocaleDateString('en-US', {
-    weekday: 'long',
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric',
-  })
+  const date = new Date(value + 'T00:00:00')
+
+  const weekdays = [
+    '星期日',
+    '星期一',
+    '星期二',
+    '星期三',
+    '星期四',
+    '星期五',
+    '星期六',
+  ]
+
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+
+  return `${year}/${month}/${day} ${weekdays[date.getDay()]}`
 }
 
 function formatTime(value) {
@@ -398,15 +409,12 @@ export default function Calendar() {
 function CalendarEventDetail({ event }) {
   return (
     <article className="calendar-event-detail">
-      <div className="calendar-detail-top">
-        <span>
-          {formatDate(event.date)}
-          {event.time && ` · ${formatTime(event.time)}`}
-        </span>
-      </div>
+      <h3>{event.title}</h3>
 
       <div className="calendar-detail-meta">
-        <span>{event.person}</span>
+        <span className="calendar-detail-person">
+          {event.person}
+        </span>
 
         <span
           className={`calendar-detail-category ${categoryColors[event.category]}`}
@@ -415,17 +423,15 @@ function CalendarEventDetail({ event }) {
         </span>
       </div>
 
-      <h3>{event.title}</h3>
+      {event.time && (
+        <p className="calendar-detail-secondary">
+          {formatTime(event.time)}
+        </p>
+      )}
 
       {event.location && (
         <p className="calendar-detail-secondary">
           {event.location}
-        </p>
-      )}
-
-      {event.notes && event.notes !== event.title && (
-        <p className="calendar-detail-secondary">
-          {event.notes}
         </p>
       )}
 
