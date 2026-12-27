@@ -1184,3 +1184,6 @@ h1 em {
 .schedule-modal .schedule-info .schedule-card-top {
   margin-bottom: 12px;
 }
+.source-link {
+  font-size: 14px;
+}
