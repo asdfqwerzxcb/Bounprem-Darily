@@ -1329,10 +1329,11 @@ h1 em {
     flex-basis: 100%;
   }
 
-  .schedule-filters select {
-    flex: 1 1 calc(50% - 8px);
-    min-width: 0;
-  }
+.schedule-filters select {
+  flex: 0 1 auto;
+  width: auto;
+  min-width: max-content;
+}
 
   .schedule-card {
     flex-wrap: wrap;
