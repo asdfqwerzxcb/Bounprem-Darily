@@ -24,6 +24,16 @@ const emptyForm = {
   notes: '',
 }
 
+function formatDate(value) {
+  if (!value) return ''
+
+  return new Date(value + 'T00:00:00').toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  })
+}
+
 export default function WorkSchedules({ isAdmin }) {
   const [schedules, setSchedules] = useState([])
   const [loading, setLoading] = useState(true)
@@ -90,7 +100,14 @@ export default function WorkSchedules({ isAdmin }) {
         (categoryFilter === 'All' || item.category === categoryFilter)
       )
     })
-  }, [schedules, search, yearFilter, monthFilter, personFilter, categoryFilter])
+  }, [
+    schedules,
+    search,
+    yearFilter,
+    monthFilter,
+    personFilter,
+    categoryFilter,
+  ])
 
   function openAddForm() {
     setEditingId(null)
@@ -101,6 +118,7 @@ export default function WorkSchedules({ isAdmin }) {
 
   function openEditForm(item) {
     setEditingId(item.id)
+
     setForm({
       event_date: item.event_date || '',
       event_time: item.event_time || '',
@@ -110,6 +128,7 @@ export default function WorkSchedules({ isAdmin }) {
       participants: item.participants || 'BounPrem',
       notes: item.notes || '',
     })
+
     setError('')
     setModalOpen(true)
   }
@@ -121,44 +140,50 @@ export default function WorkSchedules({ isAdmin }) {
   async function handleSubmit(event) {
     event.preventDefault()
 
-    if (!isAdmin) return
+    if (!isAdmin || saving) return
 
     setSaving(true)
     setError('')
 
-    const isFlight = form.category === 'Flight'
+    try {
+      const isFlight = form.category === 'Flight'
 
-    const record = {
-      event_date: form.event_date,
-      event_time: isFlight ? null : (form.event_time || null),
-      category: form.category,
-      title: isFlight ? 'Flight' : form.title.trim(),
-      location: isFlight ? null : (form.location.trim() || null),
-      participants: form.participants,
-      notes: form.notes.trim() || null,
-    }
+      const record = {
+        event_date: form.event_date,
+        event_time: isFlight ? null : (form.event_time || null),
+        category: form.category,
+        title: isFlight ? 'Flight' : form.title.trim(),
+        location: isFlight ? null : (form.location.trim() || null),
+        participants: form.participants,
+        notes: form.notes.trim() || null,
+      }
 
-    if (!record.event_date || (!isFlight && !record.title)) {
+      if (!record.event_date || (!isFlight && !record.title)) {
+        setError('Please complete the required fields.')
+        return
+      }
+
+      const result = editingId
+        ? await supabase
+            .from('schedules')
+            .update(record)
+            .eq('id', editingId)
+        : await supabase
+            .from('schedules')
+            .insert([record])
+
+      if (result.error) throw result.error
+
+      setModalOpen(false)
+      setForm(emptyForm)
+      setEditingId(null)
+
+      await loadSchedules()
+    } catch (err) {
+      setError('Save failed: ' + err.message)
+    } finally {
       setSaving(false)
-      setError('Please complete the required fields.')
-      return
     }
-
-    const result = editingId
-      ? await supabase.from('schedules').update(record).eq('id', editingId)
-      : await supabase.from('schedules').insert([record])
-
-    setSaving(false)
-
-    if (result.error) {
-      setError('Save failed: ' + result.error.message)
-      return
-    }
-
-    setModalOpen(false)
-    setForm(emptyForm)
-    setEditingId(null)
-    await loadSchedules()
   }
 
   async function handleDelete(item) {
@@ -183,16 +208,6 @@ export default function WorkSchedules({ isAdmin }) {
     await loadSchedules()
   }
 
-  function formatDate(value) {
-    if (!value) return ''
-
-    return new Date(value + 'T00:00:00').toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-    })
-  }
-
   return (
     <div className="work-schedules-page">
       <div className="page-title-row">
@@ -205,10 +220,7 @@ export default function WorkSchedules({ isAdmin }) {
         </div>
 
         {isAdmin && (
-          <button
-            className="primary-button"
-            onClick={openAddForm}
-          >
+          <button className="primary-button" onClick={openAddForm}>
             <Plus size={17} /> Add Schedule
           </button>
         )}
@@ -241,7 +253,9 @@ export default function WorkSchedules({ isAdmin }) {
           <option value="All">All Months</option>
           {Array.from({ length: 12 }, (_, i) => (
             <option key={i + 1} value={String(i + 1)}>
-              {new Date(2000, i, 1).toLocaleString('en-US', { month: 'long' })}
+              {new Date(2000, i, 1).toLocaleString('en-US', {
+                month: 'long',
+              })}
             </option>
           ))}
         </select>
@@ -267,7 +281,7 @@ export default function WorkSchedules({ isAdmin }) {
         </select>
       </div>
 
-      {error && <p className="schedule-error">{error}</p>}
+      {error && <div className="error-message">{error}</div>}
 
       {loading ? (
         <div className="empty-state large-empty">
@@ -286,34 +300,38 @@ export default function WorkSchedules({ isAdmin }) {
         <div className="schedule-list">
           {filteredSchedules.map(item => (
             <article className="schedule-card" key={item.id}>
-              <div className="schedule-info">
-                <div className="schedule-date">
-                  {formatDate(item.event_date)}
-                  {item.event_time && item.category !== 'Flight' && (
-                    <> · {item.event_time.slice(0, 5)} GMT+8</>
-                  )}
-                </div>
+              <div className="schedule-date">
+                {formatDate(item.event_date)}
+                {item.event_time && item.category !== 'Flight' && (
+                  <> · {item.event_time.slice(0, 5)} GMT+8</>
+                )}
+              </div>
 
+              <div className="schedule-info">
                 <div className="schedule-card-top">
+                  <span className="schedule-category">
+                    {item.category === 'Flight' ? '✈ Flight' : item.category}
+                  </span>
+
                   <span className="schedule-participant">
                     {item.participants}
                   </span>
-                  <span className={`schedule-category ${item.category === 'Flight' ? 'flight' : ''}`}>
-                    {item.category === 'Flight' ? '✈ Flight' : item.category}
-                  </span>
                 </div>
 
-                <h3>{item.category === 'Flight' ? 'Flight' : item.title}</h3>
+                <h3 className="schedule-title">
+                  {item.category === 'Flight' ? 'Flight' : item.title}
+                </h3>
 
                 {item.category === 'Flight' ? (
                   item.notes && (
-                    <p className="schedule-detail">{item.notes}</p>
+                    <p className="schedule-notes">{item.notes}</p>
                   )
                 ) : (
                   <>
                     {item.location && (
                       <p className="schedule-detail">{item.location}</p>
                     )}
+
                     {item.notes && (
                       <p className="schedule-notes">{item.notes}</p>
                     )}
@@ -330,6 +348,7 @@ export default function WorkSchedules({ isAdmin }) {
                   >
                     <Pencil size={15} />
                   </button>
+
                   <button
                     className="outline-button"
                     onClick={() => handleDelete(item)}
@@ -347,97 +366,122 @@ export default function WorkSchedules({ isAdmin }) {
       {modalOpen && isAdmin && (
         <div className="schedule-modal-overlay">
           <form className="schedule-modal" onSubmit={handleSubmit}>
-            <div className="schedule-modal-header">
+            <div className="modal-header">
               <h2>{editingId ? 'Edit Schedule' : 'Add Schedule'}</h2>
+
               <button
                 type="button"
-                className="schedule-close"
+                className="icon-button"
                 onClick={() => setModalOpen(false)}
               >
                 <X size={20} />
               </button>
             </div>
 
-            <label>
-              Date *
-              <input
-                type="date"
-                value={form.event_date}
-                onChange={event => updateForm('event_date', event.target.value)}
-                required
-              />
-            </label>
+            <div className="schedule-form-fields">
+              <label>
+                Date *
+                <input
+                  type="date"
+                  value={form.event_date}
+                  onChange={event =>
+                    updateForm('event_date', event.target.value)
+                  }
+                  required
+                />
+              </label>
 
-            <label>
-              Category *
-              <select
-                value={form.category}
-                onChange={event => updateForm('category', event.target.value)}
-              >
-                {categories.map(category => (
-                  <option key={category} value={category}>{category}</option>
-                ))}
-              </select>
-            </label>
+              <label>
+                Category *
+                <select
+                  value={form.category}
+                  onChange={event =>
+                    updateForm('category', event.target.value)
+                  }
+                >
+                  {categories.map(category => (
+                    <option key={category} value={category}>
+                      {category}
+                    </option>
+                  ))}
+                </select>
+              </label>
 
-            <label>
-              Participants *
-              <select
-                value={form.participants}
-                onChange={event => updateForm('participants', event.target.value)}
-                required
-              >
-                {participants.map(person => (
-                  <option key={person} value={person}>{person}</option>
-                ))}
-              </select>
-            </label>
+              <label>
+                Participants *
+                <select
+                  value={form.participants}
+                  onChange={event =>
+                    updateForm('participants', event.target.value)
+                  }
+                  required
+                >
+                  {participants.map(person => (
+                    <option key={person} value={person}>
+                      {person}
+                    </option>
+                  ))}
+                </select>
+              </label>
 
-            {form.category !== 'Flight' && (
-              <>
-                <label>
-                  Event Title *
-                  <input
-                    type="text"
-                    value={form.title}
-                    onChange={event => updateForm('title', event.target.value)}
-                    placeholder="Enter event title"
-                    required
-                  />
-                </label>
+              {form.category !== 'Flight' && (
+                <>
+                  <label>
+                    Event Title *
+                    <input
+                      type="text"
+                      value={form.title}
+                      onChange={event =>
+                        updateForm('title', event.target.value)
+                      }
+                      placeholder="Enter event title"
+                      required
+                    />
+                  </label>
 
-                <label>
-                  Time
-                  <input
-                    type="time"
-                    value={form.event_time}
-                    onChange={event => updateForm('event_time', event.target.value)}
-                  />
-                </label>
+                  <label>
+                    Time
+                    <input
+                      type="time"
+                      value={form.event_time}
+                      onChange={event =>
+                        updateForm('event_time', event.target.value)
+                      }
+                    />
+                  </label>
 
-                <label>
-                  Location
-                  <input
-                    type="text"
-                    value={form.location}
-                    onChange={event => updateForm('location', event.target.value)}
-                    placeholder="Enter location"
-                  />
-                </label>
-              </>
-            )}
+                  <label>
+                    Location
+                    <input
+                      type="text"
+                      value={form.location}
+                      onChange={event =>
+                        updateForm('location', event.target.value)
+                      }
+                      placeholder="Enter location"
+                    />
+                  </label>
+                </>
+              )}
 
-            <label>
-              Notes / Remarks
-              <textarea
-                value={form.notes}
-                onChange={event => updateForm('notes', event.target.value)}
-                placeholder={form.category === 'Flight' ? 'e.g. Flying to Korea' : 'Additional notes'}
-                rows={3}
-              />
-            </label>
+              <label>
+                Notes / Remarks
+                <textarea
+                  value={form.notes}
+                  onChange={event =>
+                    updateForm('notes', event.target.value)
+                  }
+                  placeholder={
+                    form.category === 'Flight'
+                      ? 'e.g. Flying to Korea'
+                      : 'Additional notes'
+                  }
+                  rows={3}
+                />
+              </label>
+            </div>
 
-            {error && <p className="schedule-error">{error}</p>}
+            {error && <div className="error-message">{error}</div>}
 
             <div className="schedule-form-actions">
               <button
@@ -447,7 +491,12 @@ export default function WorkSchedules({ isAdmin }) {
               >
                 Cancel
               </button>
-              <button className="primary-button" type="submit" disabled={saving}>
+
+              <button
+                className="primary-button"
+                type="submit"
+                disabled={saving}
+              >
                 {saving ? 'Saving...' : 'Save Schedule'}
               </button>
             </div>
@@ -457,4 +506,3 @@ export default function WorkSchedules({ isAdmin }) {
     </div>
   )
 }
-
