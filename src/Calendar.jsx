@@ -61,6 +61,14 @@ export default function Calendar() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
+  // All categories are visible by default
+  const [visibleCategories, setVisibleCategories] = useState([
+    'Work',
+    'Flight',
+    'Social',
+    'Private',
+  ])
+
   const [month, setMonth] = useState(() => {
     const now = new Date()
     return new Date(now.getFullYear(), now.getMonth(), 1)
@@ -174,21 +182,36 @@ export default function Calendar() {
     loadCalendarEvents()
   }, [])
 
+  // Filter events according to selected categories
+  const visibleEvents = useMemo(() => {
+    return events.filter(event =>
+      visibleCategories.includes(event.category)
+    )
+  }, [events, visibleCategories])
+
   const eventsByDate = useMemo(() => {
-    return events.reduce((result, event) => {
+    return visibleEvents.reduce((result, event) => {
       if (!result[event.date]) result[event.date] = []
       result[event.date].push(event)
       return result
     }, {})
-  }, [events])
+  }, [visibleEvents])
 
   const selectedEvents = selectedDate
     ? eventsByDate[selectedDate] || []
     : []
 
   const selectedEvent = selectedEventId
-    ? events.find(item => item.id === selectedEventId)
+    ? visibleEvents.find(item => item.id === selectedEventId)
     : null
+
+  function toggleCategory(category) {
+    setVisibleCategories(current =>
+      current.includes(category)
+        ? current.filter(item => item !== category)
+        : [...current, category]
+    )
+  }
 
   function changeMonth(step) {
     setMonth(new Date(year, monthIndex + step, 1))
@@ -301,15 +324,27 @@ export default function Calendar() {
               })}
             </div>
 
+            {/* Clickable category filters */}
             <div className="calendar-legend">
-              {Object.keys(categoryLabels).map(category => (
-                <span key={category}>
-                  <i
-                    className={`calendar-legend-dot ${categoryColors[category]}`}
-                  />
-                  {categoryLabels[category]}
-                </span>
-              ))}
+              {Object.keys(categoryLabels).map(category => {
+                const isActive = visibleCategories.includes(category)
+
+                return (
+                  <button
+                    type="button"
+                    key={category}
+                    className={`calendar-filter ${isActive ? 'active' : 'inactive'}`}
+                    onClick={() => toggleCategory(category)}
+                    aria-pressed={isActive}
+                    title={isActive ? `Hide ${categoryLabels[category]}` : `Show ${categoryLabels[category]}`}
+                  >
+                    <i
+                      className={`calendar-legend-dot ${categoryColors[category]}`}
+                    />
+                    {categoryLabels[category]}
+                  </button>
+                )
+              })}
             </div>
           </>
         )}
