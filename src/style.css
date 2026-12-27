@@ -974,7 +974,10 @@ h1 em {
 }
 
 .schedule-filters select {
-  min-width: 125px;
+  width: auto;
+  min-width: max-content;
+  max-width: 100%;
+  flex: 0 1 auto;
   height: 42px;
   padding: 0 32px 0 12px;
   border: 1px solid #eadfe3;
