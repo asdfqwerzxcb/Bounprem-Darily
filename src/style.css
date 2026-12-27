@@ -1859,3 +1859,13 @@ h1 em {
   background: #F0EAF5 !important;
   color: #555555 !important;
 }
+/* Social & Private - soft pastel tags */
+.schedule-category.tag-social {
+  background: #E5F0F8 !important;
+  color: #555555 !important;
+}
+
+.schedule-category.tag-private {
+  background: #F0ECE6 !important;
+  color: #555555 !important;
+}
