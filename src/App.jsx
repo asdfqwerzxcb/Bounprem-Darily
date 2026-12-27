@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from 'react'
 import LoginForm, { useAuth } from './Auth'
 import WorkSchedules from './WorkSchedules'
@@ -47,6 +48,8 @@ function App() {
     signOut,
   } = useAuth()
 
+  const currentYear = new Date().getFullYear()
+
   const [loginOpen, setLoginOpen] = useState(false)
   const [page, setPage] = useState('home')
   const [menuOpen, setMenuOpen] = useState(false)
@@ -56,6 +59,9 @@ function App() {
 
   const [homepagePhoto, setHomepagePhoto] = useState('')
   const [photoUploading, setPhotoUploading] = useState(false)
+
+  const [selectedYear, setSelectedYear] = useState(currentYear)
+  const [availableYears, setAvailableYears] = useState([currentYear])
 
   const [yearlyStats, setYearlyStats] = useState({
     joint: 0,
@@ -71,6 +77,7 @@ function App() {
     }
   }, [])
 
+  // Load upcoming work, available years and homepage photo
   useEffect(() => {
     async function loadHomepageData() {
       const today = new Date()
@@ -80,14 +87,10 @@ function App() {
       const start = getLocalDateString(today)
       const end = getLocalDateString(endDate)
 
-      const currentYear = today.getFullYear()
-      const yearStart = `${currentYear}-01-01`
-      const yearEnd = `${currentYear}-12-31`
-
       const [
         upcomingResult,
-        schedulesResult,
-        socialResult,
+        schedulesYearsResult,
+        socialYearsResult,
         photoResult,
       ] = await Promise.all([
         supabase
@@ -100,15 +103,11 @@ function App() {
 
         supabase
           .from('schedules')
-          .select('event_date, category, participants')
-          .gte('event_date', yearStart)
-          .lte('event_date', yearEnd),
+          .select('event_date'),
 
         supabase
           .from('social_posts')
-          .select('publish_date, idol')
-          .gte('publish_date', yearStart)
-          .lte('publish_date', yearEnd),
+          .select('publish_date'),
 
         supabase.storage
           .from(PHOTO_BUCKET)
@@ -124,6 +123,74 @@ function App() {
 
       setUpcomingLoading(false)
 
+      if (schedulesYearsResult.error) {
+        console.error('Failed to load schedule years:', schedulesYearsResult.error)
+      }
+
+      if (socialYearsResult.error) {
+        console.error('Failed to load social post years:', socialYearsResult.error)
+      }
+
+      const years = new Set([currentYear])
+
+      ;(schedulesYearsResult.data || []).forEach(item => {
+        if (item.event_date) {
+          years.add(Number(item.event_date.slice(0, 4)))
+        }
+      })
+
+      ;(socialYearsResult.data || []).forEach(item => {
+        if (item.publish_date) {
+          years.add(Number(item.publish_date.slice(0, 4)))
+        }
+      })
+
+      setAvailableYears(
+        Array.from(years).sort((a, b) => b - a)
+      )
+
+      if (photoResult.error) {
+        console.error('Failed to load homepage photo:', photoResult.error)
+      } else {
+        const photoExists = (photoResult.data || []).some(
+          file => file.name === PHOTO_PATH
+        )
+
+        if (photoExists) {
+          const { data } = supabase.storage
+            .from(PHOTO_BUCKET)
+            .getPublicUrl(PHOTO_PATH)
+
+          setHomepagePhoto(`${data.publicUrl}?t=${Date.now()}`)
+        }
+      }
+    }
+
+    loadHomepageData()
+  }, [])
+
+  // Load statistics for the selected year
+  useEffect(() => {
+    let cancelled = false
+
+    async function loadYearlyStats() {
+      const yearStart = `${selectedYear}-01-01`
+      const yearEnd = `${selectedYear}-12-31`
+
+      const [schedulesResult, socialResult] = await Promise.all([
+        supabase
+          .from('schedules')
+          .select('event_date, category, participants')
+          .gte('event_date', yearStart)
+          .lte('event_date', yearEnd),
+
+        supabase
+          .from('social_posts')
+          .select('publish_date, idol')
+          .gte('publish_date', yearStart)
+          .lte('publish_date', yearEnd),
+      ])
+
       if (schedulesResult.error) {
         console.error('Failed to load yearly schedules:', schedulesResult.error)
       }
@@ -131,6 +198,8 @@ function App() {
       if (socialResult.error) {
         console.error('Failed to load yearly social posts:', socialResult.error)
       }
+
+      if (cancelled) return
 
       const schedules = schedulesResult.data || []
       const socialPosts = socialResult.data || []
@@ -159,26 +228,14 @@ function App() {
           item.idol === 'Prem'
         ).length,
       })
-
-      if (photoResult.error) {
-        console.error('Failed to load homepage photo:', photoResult.error)
-      } else {
-        const photoExists = (photoResult.data || []).some(
-          file => file.name === PHOTO_PATH
-        )
-
-        if (photoExists) {
-          const { data } = supabase.storage
-            .from(PHOTO_BUCKET)
-            .getPublicUrl(PHOTO_PATH)
-
-          setHomepagePhoto(`${data.publicUrl}?t=${Date.now()}`)
-        }
-      }
     }
 
-    loadHomepageData()
-  }, [])
+    loadYearlyStats()
+
+    return () => {
+      cancelled = true
+    }
+  }, [selectedYear])
 
   const handlePhotoUpload = async (event) => {
     const file = event.target.files?.[0]
@@ -460,13 +517,32 @@ function App() {
               <section className="section-block">
                 <div className="section-heading">
                   <div>
-                    <div className="eyebrow">THIS YEAR</div>
+                    <div className="eyebrow">YEARLY OVERVIEW</div>
                     <h2>Yearly Statistics</h2>
                   </div>
 
-                  <span className="year-label">
-                    {new Date().getFullYear()}
-                  </span>
+                  <select
+                    className="year-select"
+                    value={selectedYear}
+                    onChange={(event) => setSelectedYear(Number(event.target.value))}
+                    style={{
+                      padding: '9px 30px 9px 12px',
+                      border: '1px solid #e5e0dc',
+                      borderRadius: '8px',
+                      background: '#fff',
+                      color: '#555',
+                      fontSize: '13px',
+                      fontFamily: 'inherit',
+                      cursor: 'pointer',
+                      outline: 'none',
+                    }}
+                  >
+                    {availableYears.map(year => (
+                      <option key={year} value={year}>
+                        {year}
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
                 <div className="stats-grid">
