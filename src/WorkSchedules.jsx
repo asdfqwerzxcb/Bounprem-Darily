@@ -1,7 +1,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react'
 import { supabase } from './supabase'
-import { Plus, Search, Pencil, Trash2, X } from 'lucide-react'
+import { Plus, Search, Pencil, Trash2, X, ExternalLink } from 'lucide-react'
 
 const categories = [
   'Fan Meeting',
@@ -22,6 +22,7 @@ const emptyForm = {
   location: '',
   participants: 'BounPrem',
   notes: '',
+  event_url: '',
 }
 
 function formatDate(value) {
@@ -33,6 +34,18 @@ function formatDate(value) {
   const day = String(date.getDate()).padStart(2, '0')
 
   return `${year}/${month}/${day}`
+}
+
+function formatExternalUrl(value) {
+  if (!value) return ''
+
+  const url = value.trim()
+
+  if (/^https?:\/\//i.test(url)) {
+    return url
+  }
+
+  return `https://${url}`
 }
 
 export default function WorkSchedules({ isAdmin }) {
@@ -89,6 +102,7 @@ export default function WorkSchedules({ isAdmin }) {
         item.notes,
         item.location,
         item.category,
+        item.event_url,
       ].some(value =>
         String(value || '').toLowerCase().includes(search.toLowerCase())
       )
@@ -128,6 +142,7 @@ export default function WorkSchedules({ isAdmin }) {
       location: item.location || '',
       participants: item.participants || 'BounPrem',
       notes: item.notes || '',
+      event_url: item.event_url || '',
     })
 
     setError('')
@@ -157,6 +172,7 @@ export default function WorkSchedules({ isAdmin }) {
         location: isFlight ? null : (form.location.trim() || null),
         participants: form.participants,
         notes: form.notes.trim() || null,
+        event_url: form.event_url.trim() || null,
       }
 
       if (!record.event_date || (!isFlight && !record.title)) {
@@ -310,21 +326,21 @@ export default function WorkSchedules({ isAdmin }) {
 
               <div className="schedule-info">
                 <div className="schedule-card-top">
-<span className={`schedule-category ${
-  item.category === 'Flight' ? 'tag-flight' : 'tag-work'
-}`}>
-  {item.category === 'Flight' ? '✈ Flight' : item.category}
-</span>
+                  <span className={`schedule-category ${
+                    item.category === 'Flight' ? 'tag-flight' : 'tag-work'
+                  }`}>
+                    {item.category === 'Flight' ? '✈ Flight' : item.category}
+                  </span>
 
-<span className={`schedule-participant ${
-  item.participants === 'Boun'
-    ? 'tag-boun'
-    : item.participants === 'Prem'
-      ? 'tag-prem'
-      : 'tag-duo'
-}`}>
-  {item.participants}
-</span>
+                  <span className={`schedule-participant ${
+                    item.participants === 'Boun'
+                      ? 'tag-boun'
+                      : item.participants === 'Prem'
+                        ? 'tag-prem'
+                        : 'tag-duo'
+                  }`}>
+                    {item.participants}
+                  </span>
                 </div>
 
                 <h3 className="schedule-title">
@@ -345,6 +361,18 @@ export default function WorkSchedules({ isAdmin }) {
                       <p className="schedule-notes">{item.notes}</p>
                     )}
                   </>
+                )}
+
+                {item.event_url && (
+                  <a
+                    className="schedule-link"
+                    href={formatExternalUrl(item.event_url)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <ExternalLink size={14} />
+                    Open Link
+                  </a>
                 )}
               </div>
 
@@ -472,6 +500,18 @@ export default function WorkSchedules({ isAdmin }) {
                   </label>
                 </>
               )}
+
+              <label>
+                Link (Optional)
+                <input
+                  type="text"
+                  value={form.event_url}
+                  onChange={event =>
+                    updateForm('event_url', event.target.value)
+                  }
+                  placeholder="https://..."
+                />
+              </label>
 
               <label>
                 Notes / Remarks
