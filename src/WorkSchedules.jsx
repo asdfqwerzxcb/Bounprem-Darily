@@ -363,17 +363,21 @@ export default function WorkSchedules({ isAdmin }) {
                   </>
                 )}
 
-                {item.event_url && (
-                  <a
-                    className="schedule-link"
-                    href={formatExternalUrl(item.event_url)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <ExternalLink size={14} />
-                    Open Link
-                  </a>
-                )}
+{item.event_url && (
+  <a
+    className="schedule-link"
+    href={formatExternalUrl(item.event_url)}
+    target="_blank"
+    rel="noopener noreferrer"
+    style={{
+      fontSize: '11px',
+      fontWeight: 400,
+      wordBreak: 'break-all',
+    }}
+  >
+    {item.event_url}
+  </a>
+)}
               </div>
 
               {isAdmin && (
