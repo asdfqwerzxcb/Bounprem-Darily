@@ -2010,3 +2010,10 @@ h1 em {
     padding: 4px 7px;
   }
 }
+/* Fix: Social calendar filter active color */
+.calendar-filter.calendar-event-social.active {
+  background: #F3F0E3 !important;
+  color: #555555 !important;
+  border-color: #E8E6E2 !important;
+  opacity: 1 !important;
+}
