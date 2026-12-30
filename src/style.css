@@ -1992,3 +1992,14 @@ h1 em {
     padding: 16px;
   }
 }
+/* Calendar filter text alignment */
+
+.calendar-filter {
+  justify-content: center;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.calendar-filter .calendar-legend-dot {
+  display: none;
+}
