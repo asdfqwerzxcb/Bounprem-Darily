@@ -16,10 +16,10 @@ import {
 } from 'lucide-react'
 
 const navItems = [
-  { id: 'home', label: 'Home', icon: Home },
-  { id: 'calendar', label: 'Calendar', icon: CalendarDays },
-  { id: 'work', label: 'Work Schedules', icon: BriefcaseBusiness },
-  { id: 'social', label: 'Social & Private', icon: Heart },
+  { id: 'home', label: '首页', icon: Home },
+  { id: 'calendar', label: '日历', icon: CalendarDays },
+  { id: 'work', label: '行程', icon: BriefcaseBusiness },
+  { id: 'social', label: '动态', icon: Heart },
 ]
 
 const PHOTO_BUCKET = 'homepage-photos'
@@ -243,13 +243,13 @@ function App() {
     if (!file) return
 
     if (!file.type.startsWith('image/')) {
-      alert('Please select an image file.')
+      alert('请选择图片文件。')
       event.target.value = ''
       return
     }
 
     if (file.size > 10 * 1024 * 1024) {
-      alert('Image size must be smaller than 10 MB.')
+      alert('图片大小不能超过 10 MB。')
       event.target.value = ''
       return
     }
@@ -266,14 +266,14 @@ function App() {
 
     if (error) {
       console.error('Photo upload failed:', error)
-      alert(`Photo upload failed: ${error.message}`)
+      alert(`图片上传失败：${error.message}`)
     } else {
       const { data } = supabase.storage
         .from(PHOTO_BUCKET)
         .getPublicUrl(PHOTO_PATH)
 
       setHomepagePhoto(`${data.publicUrl}?t=${Date.now()}`)
-      alert('Homepage photo updated successfully!')
+      alert('首页图片已更新！')
     }
 
     setPhotoUploading(false)
@@ -306,7 +306,7 @@ function App() {
           </button>
         </div>
 
-        <div className="nav-caption">MENU</div>
+        <div className="nav-caption">菜单</div>
 
         <nav>
           {navItems.map(item => {
@@ -327,8 +327,8 @@ function App() {
 
         <div className="sidebar-bottom">
           <div className="side-decoration">♡</div>
-          <p>A little diary of<br />Boun & Prem</p>
-          <span>MADE WITH LOVE</span>
+          <p>Boun & Prem<br />的点滴记录</p>
+          <span>用爱记录每一刻</span>
         </div>
       </aside>
 
@@ -356,7 +356,7 @@ function App() {
             <span className="status-dot desktop-only" />
 
             <span className="topbar-note desktop-only">
-              PERSONAL ARCHIVE
+              个人档案
             </span>
 
             {session ? (
@@ -367,7 +367,7 @@ function App() {
 
                 {isAdmin && (
                   <span className="topbar-note desktop-only">
-                    ADMIN
+                    管理员
                   </span>
                 )}
 
@@ -375,7 +375,7 @@ function App() {
                   className="outline-button"
                   onClick={signOut}
                 >
-                  Sign Out
+                  退出登录
                 </button>
               </>
             ) : (
@@ -383,7 +383,7 @@ function App() {
                 className="outline-button"
                 onClick={() => setLoginOpen(true)}
               >
-                Admin Login
+                管理员登录
               </button>
             )}
           </div>
@@ -399,13 +399,13 @@ function App() {
               <section className="welcome-section">
                 <div>
                   <div className="eyebrow">
-                    WELCOME TO OUR LITTLE WORLD
+                    欢迎来到我们的小世界
                   </div>
 
                   <h1>BounPrem <em>Diary</em></h1>
 
                   <p className="welcome-text">
-                    Every moment, every memory, collected with love.
+                    用爱收藏每一个瞬间与回忆。
                   </p>
                 </div>
 
@@ -417,14 +417,14 @@ function App() {
                   <img
                     className="homepage-photo-image"
                     src={homepagePhoto}
-                    alt="BounPrem favorite moments"
+                    alt="BounPrem 美好瞬间"
                   />
                 ) : (
                   <div className="photo-placeholder">
                     <div className="photo-heart">♡</div>
-                    <h2>Our Favorite Moments</h2>
-                    <p>Upload your favorite BounPrem photo here</p>
-                    <span>HOMEPAGE PHOTO</span>
+                    <h2>珍藏的美好瞬间</h2>
+                    <p>在这里上传你喜欢的 BounPrem 照片</p>
+                    <span>首页照片</span>
                   </div>
                 )}
 
@@ -437,11 +437,11 @@ function App() {
                       disabled={photoUploading}
                     />
                     {photoUploading ? (
-                      <>Uploading...</>
+                      <>上传中...</>
                     ) : (
                       <>
                         <Upload size={15} />
-                        {homepagePhoto ? 'Change Photo' : 'Upload Photo'}
+                        {homepagePhoto ? '更换照片' : '上传照片'}
                       </>
                     )}
                   </label>
@@ -451,28 +451,28 @@ function App() {
               <section className="section-block">
                 <div className="section-heading">
                   <div>
-                    <div className="eyebrow">COMING UP</div>
-                    <h2>Upcoming Work</h2>
+                    <div className="eyebrow">即将到来</div>
+                    <h2>即将到来的行程</h2>
                   </div>
 
                   <button
                     className="text-link"
                     onClick={() => changePage('work')}
                   >
-                    View all <span>→</span>
+                    查看全部 <span>→</span>
                   </button>
                 </div>
 
                 {upcomingLoading ? (
                   <div className="empty-state">
-                    <p>Loading...</p>
+                    <p>加载中...</p>
                   </div>
                 ) : upcomingWork.length === 0 ? (
                   <div className="empty-state">
                     <CalendarDays size={23} />
-                    <p>No Upcoming Events</p>
+                    <p>暂无近期行程</p>
                     <span>
-                      Your upcoming schedules will appear here.
+                      即将到来的行程会显示在这里。
                     </span>
                   </div>
                 ) : (
@@ -486,7 +486,7 @@ function App() {
                         <div className="upcoming-info">
                           <h3>
                             {item.category === 'Flight'
-                              ? 'Flight'
+                              ? '✈️'
                               : item.title}
                           </h3>
 
@@ -506,7 +506,7 @@ function App() {
                         <span className={`upcoming-category ${
                           item.category === 'Flight' ? 'flight' : 'work'
                         }`}>
-                          {item.category}
+                          {item.category === 'Flight' ? '✈️' : item.category === 'Business' ? '商务' : item.category === 'Fan Meeting' ? 'FM' : item.category === 'Media' ? '公开活动' : item.category === 'Filming' ? '拍摄' : '其他'}
                         </span>
                       </div>
                     ))}
@@ -517,8 +517,8 @@ function App() {
               <section className="section-block">
                 <div className="section-heading">
                   <div>
-                    <div className="eyebrow">YEARLY OVERVIEW</div>
-                    <h2>Yearly Statistics</h2>
+                    <div className="eyebrow">年度概览</div>
+                    <h2>年度统计</h2>
                   </div>
 
                   <select
@@ -547,10 +547,10 @@ function App() {
 
                 <div className="stats-grid">
                   <div className="stat-card joint">
-                    <span className="stat-label">BOUNPREM JOINT</span>
+                    <span className="stat-label">BOUNPREM 合体活动</span>
                     <strong>{yearlyStats.joint}</strong>
                     <span className="stat-caption">
-                      Joint schedules
+                      双人行程
                     </span>
                   </div>
 
@@ -558,7 +558,7 @@ function App() {
                     <span className="stat-label">BOUN SOLO</span>
                     <strong>{yearlyStats.boun}</strong>
                     <span className="stat-caption">
-                      Individual schedules
+                      Boun 个人行程
                     </span>
                   </div>
 
@@ -566,23 +566,23 @@ function App() {
                     <span className="stat-label">PREM SOLO</span>
                     <strong>{yearlyStats.prem}</strong>
                     <span className="stat-caption">
-                      Individual schedules
+                      Prem 个人行程
                     </span>
                   </div>
 
                   <div className="stat-card social-boun">
-                    <span className="stat-label">BOUN SOCIAL</span>
+                    <span className="stat-label">BOUN 社交动态</span>
                     <strong>{yearlyStats.socialBoun}</strong>
                     <span className="stat-caption">
-                      Social media posts
+                      社交媒体发布
                     </span>
                   </div>
 
                   <div className="stat-card social-prem">
-                    <span className="stat-label">PREM SOCIAL</span>
+                    <span className="stat-label">PREM 社交动态</span>
                     <strong>{yearlyStats.socialPrem}</strong>
                     <span className="stat-caption">
-                      Social media posts
+                      社交媒体发布
                     </span>
                   </div>
                 </div>
@@ -602,7 +602,7 @@ function App() {
 
           <footer className="footer">
             <span>BOUNPREM DIARY</span>
-            <span>COLLECTING MEMORIES WITH LOVE ♡</span>
+            <span>用爱收藏每一份回忆 ♡</span>
           </footer>
         </div>
       </main>
