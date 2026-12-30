@@ -306,8 +306,6 @@ function App() {
           </button>
         </div>
 
-        <div className="nav-caption">菜单</div>
-
         <nav>
           {navItems.map(item => {
             const Icon = item.icon
@@ -327,8 +325,8 @@ function App() {
 
         <div className="sidebar-bottom">
           <div className="side-decoration">♡</div>
-          <p>Boun & Prem<br />的点滴记录</p>
-          <span>用爱记录每一刻</span>
+          <p>Little Moments of Boun & Prem</p>
+          <span>Every Moment, Treasured with Love</span>
         </div>
       </aside>
 
@@ -399,13 +397,13 @@ function App() {
               <section className="welcome-section">
                 <div>
                   <div className="eyebrow">
-                    欢迎来到我们的小世界
+                    Welcome to Our Little World
                   </div>
 
                   <h1>BounPrem <em>Diary</em></h1>
 
                   <p className="welcome-text">
-                    用爱收藏每一个瞬间与回忆。
+                    Collecting Every Moment and Memory with Love.
                   </p>
                 </div>
 
@@ -571,7 +569,7 @@ function App() {
                   </div>
 
                   <div className="stat-card social-boun">
-                    <span className="stat-label">BOUN 社交动态</span>
+                    <span className="stat-label">BOUN 社媒动态</span>
                     <strong>{yearlyStats.socialBoun}</strong>
                     <span className="stat-caption">
                       社交媒体发布
@@ -579,7 +577,7 @@ function App() {
                   </div>
 
                   <div className="stat-card social-prem">
-                    <span className="stat-label">PREM 社交动态</span>
+                    <span className="stat-label">PREM 社媒动态</span>
                     <strong>{yearlyStats.socialPrem}</strong>
                     <span className="stat-caption">
                       社交媒体发布
@@ -602,7 +600,7 @@ function App() {
 
           <footer className="footer">
             <span>BOUNPREM DIARY</span>
-            <span>用爱收藏每一份回忆 ♡</span>
+            <span>Every Memory, Treasured with Love ♡</span>
           </footer>
         </div>
       </main>
