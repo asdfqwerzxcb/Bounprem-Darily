@@ -17,10 +17,25 @@ const categoryColors = {
 }
 
 const categoryLabels = {
-  Work: 'Work',
-  Flight: 'Flight',
-  Social: 'Social',
-  Private: 'Private',
+  Work: '行程',
+  Flight: '✈️',
+  Social: '社媒',
+  Private: '私人',
+}
+
+function getCategoryName(name) {
+  const labels = {
+    'Fan Meeting': 'FM',
+    Business: '商务',
+    Filming: '拍摄',
+    Media: '公开活动',
+    Other: '其他',
+    Flight: '✈️',
+    'Social Media': '社媒动态',
+    'Private Sightings': '私人行程',
+  }
+
+  return labels[name] || name
 }
 
 function getLocalDate(date) {
@@ -108,7 +123,6 @@ export default function Calendar() {
 
   const year = month.getFullYear()
   const monthIndex = month.getMonth()
-  const monthName = month.toLocaleString('en-US', { month: 'long' })
   const firstDay = new Date(year, monthIndex, 1).getDay()
   const daysInMonth = new Date(year, monthIndex + 1, 0).getDate()
 
@@ -205,7 +219,7 @@ export default function Calendar() {
 
         setEvents(allEvents)
       } catch (err) {
-        setError('Unable to load calendar: ' + err.message)
+        setError('日历加载失败：' + err.message)
       } finally {
         setLoading(false)
       }
@@ -275,9 +289,9 @@ export default function Calendar() {
       <div className="page-title-row">
         <div>
           <div className="eyebrow">ALL THE LITTLE MOMENTS</div>
-          <h1>Our <em>Calendar</em></h1>
+          <h1>日历</h1>
           <p className="welcome-text">
-            Every schedule, update and memory in one place.
+            记录每一个行程、动态与美好回忆。
           </p>
         </div>
       </div>
@@ -289,17 +303,19 @@ export default function Calendar() {
           <button
             type="button"
             onClick={() => changeMonth(-1)}
-            aria-label="Previous month"
+            aria-label="上个月"
+            title="上个月"
           >
             <ChevronLeft size={19} />
           </button>
 
-          <h3>{monthName} {year}</h3>
+          <h3>{year}年{monthIndex + 1}月</h3>
 
           <button
             type="button"
             onClick={() => changeMonth(1)}
-            aria-label="Next month"
+            aria-label="下个月"
+            title="下个月"
           >
             <ChevronRight size={19} />
           </button>
@@ -307,7 +323,7 @@ export default function Calendar() {
 
         {loading ? (
           <div className="empty-state large-empty">
-            <p>Loading calendar...</p>
+            <p>日历加载中...</p>
           </div>
         ) : (
           <>
@@ -375,7 +391,7 @@ export default function Calendar() {
                     className={`calendar-filter ${categoryColors[category]} ${isActive ? 'active' : 'inactive'}`}
                     onClick={() => toggleCategory(category)}
                     aria-pressed={isActive}
-                    title={isActive ? `Hide ${categoryLabels[category]}` : `Show ${categoryLabels[category]}`}
+                    title={isActive ? `隐藏${categoryLabels[category]}` : `显示${categoryLabels[category]}`}
                   >
                     <i
                       className={`calendar-legend-dot ${categoryColors[category]}`}
@@ -396,12 +412,12 @@ export default function Calendar() {
             className="calendar-modal"
             role="dialog"
             aria-modal="true"
-            aria-label="Calendar records"
+            aria-label="日历记录"
           >
             <div className="calendar-modal-header">
               <div>
                 <div className="eyebrow">
-                  {selectedEvent ? 'RECORD DETAILS' : 'DAILY RECORDS'}
+                  {selectedEvent ? '记录详情' : '当日记录'}
                 </div>
 
                 <h2>{formatDate(selectedDate)}</h2>
@@ -411,7 +427,7 @@ export default function Calendar() {
                 type="button"
                 className="icon-button"
                 onClick={closeDetails}
-                aria-label="Close calendar details"
+                aria-label="关闭详情"
               >
                 <X size={19} />
               </button>
@@ -427,7 +443,7 @@ export default function Calendar() {
                       onClick={backToList}
                     >
                       <ArrowLeft size={16} />
-                      Back to records
+                      返回列表
                     </button>
                   )}
 
@@ -435,14 +451,14 @@ export default function Calendar() {
                 </>
               ) : selectedEvents.length === 0 ? (
                 <div className="empty-state">
-                  <p>No records on this day.</p>
+                  <p>当天暂无记录。</p>
                 </div>
               ) : selectedEvents.length === 1 ? (
                 <CalendarEventDetail event={selectedEvents[0]} />
               ) : (
                 <>
                   <p className="calendar-modal-count">
-                    {selectedEvents.length} records on this day
+                    当天有 {selectedEvents.length} 条记录
                   </p>
 
                   <div className="calendar-selected-list">
@@ -464,7 +480,7 @@ export default function Calendar() {
                             {event.time
                               ? `${formatTime(event.time)} · `
                               : ''}
-                            {event.person} · {event.categoryName}
+                            {event.person} · {getCategoryName(event.categoryName)}
                           </small>
                         </span>
                       </button>
@@ -499,7 +515,7 @@ function CalendarEventDetail({ event }) {
         <span
           className={`calendar-detail-category ${categoryColors[event.category]}`}
         >
-          {event.categoryName}
+          {getCategoryName(event.categoryName)}
         </span>
       </div>
 
@@ -542,7 +558,7 @@ function CalendarEventDetail({ event }) {
             : (
               <>
                 <ExternalLink size={14} />
-                View Source
+                查看来源
               </>
             )}
         </a>
