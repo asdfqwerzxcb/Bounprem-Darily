@@ -258,7 +258,7 @@ export default function WorkSchedules({ isAdmin }) {
           <div className="eyebrow">THEIR PROFESSIONAL JOURNEY</div>
           <h1>行程</h1>
           <p className="welcome-text">
-            记录每一次公开活动、项目与特别行程。
+            Keeping Track of Every Public Appearance, Project & Special Schedule.
           </p>
         </div>
 
