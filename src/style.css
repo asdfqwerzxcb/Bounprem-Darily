@@ -1992,3 +1992,44 @@ h1 em {
     padding: 16px;
   }
 }
+/* ========================================
+   Calendar Filter - Alignment Fix
+======================================== */
+
+.calendar-filter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  height: 52px;
+  min-height: 52px;
+  padding: 0 22px;
+  gap: 8px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+
+.calendar-filter svg {
+  display: block;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+
+.calendar-filter:hover {
+  transform: translateY(-1px);
+}
+
+@media (max-width: 680px) {
+  .calendar-filter {
+    height: 48px;
+    min-height: 48px;
+    padding: 0 18px;
+    font-size: 13px;
+  }
+}
