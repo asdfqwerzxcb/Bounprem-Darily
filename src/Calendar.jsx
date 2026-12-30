@@ -291,7 +291,7 @@ export default function Calendar() {
           <div className="eyebrow">ALL THE LITTLE MOMENTS</div>
           <h1>日历</h1>
           <p className="welcome-text">
-            记录每一个行程、动态与美好回忆。
+            A Little Archive of Schedules, Updates & Beautiful Memories.
           </p>
         </div>
       </div>
