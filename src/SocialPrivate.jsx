@@ -54,6 +54,16 @@ function formatDate(value) {
   return `${year}/${month}/${day}`
 }
 
+function getPrivateTypeName(type) {
+  const names = {
+    'Boun Solo Private': 'Boun 单人私人行程',
+    'Prem Solo Private': 'Prem 单人私人行程',
+    'Duo Private': '双人私人行程',
+  }
+
+  return names[type] || type
+}
+
 export default function SocialPrivate({ isAdmin }) {
   const [socialPosts, setSocialPosts] = useState([])
   const [privateSightings, setPrivateSightings] = useState([])
@@ -97,7 +107,7 @@ export default function SocialPrivate({ isAdmin }) {
       setSocialPosts(socialResult.data || [])
       setPrivateSightings(privateResult.data || [])
     } catch (err) {
-      setError('Unable to load records: ' + err.message)
+      setError('加载记录失败：' + err.message)
     } finally {
       setLoading(false)
     }
@@ -277,7 +287,7 @@ export default function SocialPrivate({ isAdmin }) {
       setEditing(null)
       await loadRecords()
     } catch (err) {
-      setError('Save failed: ' + err.message)
+      setError('保存失败：' + err.message)
     } finally {
       setSaving(false)
     }
@@ -287,7 +297,7 @@ export default function SocialPrivate({ isAdmin }) {
     if (!isAdmin) return
 
     const confirmed = window.confirm(
-      `Delete this ${item._kind} record?`
+      `确定删除这条${item._kind === 'Social Media' ? '社媒动态' : '私人行程'}记录吗？`
     )
 
     if (!confirmed) return
@@ -303,7 +313,7 @@ export default function SocialPrivate({ isAdmin }) {
       .eq('id', item.id)
 
     if (error) {
-      setError('Delete failed: ' + error.message)
+      setError('删除失败：' + error.message)
       return
     }
 
@@ -315,9 +325,9 @@ export default function SocialPrivate({ isAdmin }) {
       <div className="page-title-row">
         <div>
           <div className="eyebrow">BEHIND THE MOMENTS</div>
-          <h1>Social <em>& Private</em></h1>
+          <h1>动态 <em>& 私人行程</em></h1>
           <p className="welcome-text">
-            Social updates and memorable moments in one timeline.
+            记录社媒动态与值得珍藏的私人时刻。
           </p>
         </div>
 
@@ -327,7 +337,7 @@ export default function SocialPrivate({ isAdmin }) {
             onClick={openAddForm}
           >
             <Plus size={17} />
-            Add Record
+            添加记录
           </button>
         )}
       </div>
@@ -338,7 +348,7 @@ export default function SocialPrivate({ isAdmin }) {
           <input
             value={search}
             onChange={event => setSearch(event.target.value)}
-            placeholder="Search records..."
+            placeholder="搜索记录..."
           />
         </div>
 
@@ -346,7 +356,7 @@ export default function SocialPrivate({ isAdmin }) {
           value={yearFilter}
           onChange={event => setYearFilter(event.target.value)}
         >
-          <option value="All">All Years</option>
+          <option value="All">全部年份</option>
           {years.map(year => (
             <option key={year} value={year}>
               {year}
@@ -358,12 +368,10 @@ export default function SocialPrivate({ isAdmin }) {
           value={monthFilter}
           onChange={event => setMonthFilter(event.target.value)}
         >
-          <option value="All">All Months</option>
+          <option value="All">全部月份</option>
           {Array.from({ length: 12 }, (_, i) => (
             <option key={i + 1} value={String(i + 1)}>
-              {new Date(2000, i, 1).toLocaleString('en-US', {
-                month: 'long',
-              })}
+              {i + 1}月
             </option>
           ))}
         </select>
@@ -372,19 +380,19 @@ export default function SocialPrivate({ isAdmin }) {
           value={personFilter}
           onChange={event => setPersonFilter(event.target.value)}
         >
-          <option value="All">All People</option>
+          <option value="All">全部人员</option>
           <option value="Boun">Boun</option>
           <option value="Prem">Prem</option>
-          <option value="Duo">Duo</option>
+          <option value="Duo">双人</option>
         </select>
 
         <select
           value={typeFilter}
           onChange={event => setTypeFilter(event.target.value)}
         >
-          <option value="All">All Types</option>
-          <option value="Social Media">Social Media</option>
-          <option value="Private Sightings">Private Sightings</option>
+          <option value="All">全部类型</option>
+          <option value="Social Media">社媒动态</option>
+          <option value="Private Sightings">私人行程</option>
         </select>
 
         {typeFilter !== 'Private Sightings' && (
@@ -392,10 +400,10 @@ export default function SocialPrivate({ isAdmin }) {
             value={platformFilter}
             onChange={event => setPlatformFilter(event.target.value)}
           >
-            <option value="All">All Platforms</option>
+            <option value="All">全部平台</option>
             {platforms.map(item => (
               <option key={item} value={item}>
-                {item}
+                {item === 'Other' ? '其他' : item}
               </option>
             ))}
           </select>
@@ -406,10 +414,10 @@ export default function SocialPrivate({ isAdmin }) {
             value={privateFilter}
             onChange={event => setPrivateFilter(event.target.value)}
           >
-            <option value="All">All Private Types</option>
+            <option value="All">全部私人行程类型</option>
             {privateTypes.map(item => (
               <option key={item} value={item}>
-                {item}
+                {getPrivateTypeName(item)}
               </option>
             ))}
           </select>
@@ -419,13 +427,13 @@ export default function SocialPrivate({ isAdmin }) {
       {error && <div className="error-message">{error}</div>}
 
       {loading ? (
-        <div className="empty-state">Loading records...</div>
+        <div className="empty-state">正在加载记录...</div>
       ) : filteredRecords.length === 0 ? (
         <div className="empty-state large-empty">
           <Heart size={28} />
-          <h3>No records yet</h3>
+          <h3>暂无记录</h3>
           <p>
-            Social media posts and private sightings will appear here.
+            社媒动态和私人行程记录将显示在这里。
           </p>
         </div>
       ) : (
@@ -441,23 +449,23 @@ export default function SocialPrivate({ isAdmin }) {
 
               <div className="schedule-info">
                 <div className="schedule-card-top">
-<span className={`schedule-category ${
-  item._kind === 'Social Media' ? 'tag-social' : 'tag-private'
-}`}>
-  {item._kind}
-</span>
+                  <span className={`schedule-category ${
+                    item._kind === 'Social Media' ? 'tag-social' : 'tag-private'
+                  }`}>
+                    {item._kind === 'Social Media' ? '社媒动态' : '私人行程'}
+                  </span>
 
-<span className={`schedule-participant ${
-  item._person === 'Boun'
-    ? 'tag-boun'
-    : item._person === 'Prem'
-      ? 'tag-prem'
-      : 'tag-duo'
-}`}>
-  {item._kind === 'Social Media'
-    ? `${item.idol} · ${item.platform}`
-    : item.type}
-</span>
+                  <span className={`schedule-participant ${
+                    item._person === 'Boun'
+                      ? 'tag-boun'
+                      : item._person === 'Prem'
+                        ? 'tag-prem'
+                        : 'tag-duo'
+                  }`}>
+                    {item._kind === 'Social Media'
+                      ? `${item.idol} · ${item.platform}`
+                      : getPrivateTypeName(item.type)}
+                  </span>
                 </div>
 
                 {item._text && (
@@ -474,7 +482,7 @@ export default function SocialPrivate({ isAdmin }) {
                     rel="noreferrer"
                   >
                     <ExternalLink size={14} />
-                    View Source
+                    查看来源
                   </a>
                 )}
               </div>
@@ -484,7 +492,8 @@ export default function SocialPrivate({ isAdmin }) {
                   <button
                     className="outline-button"
                     onClick={() => openEditForm(item)}
-                    aria-label="Edit record"
+                    aria-label="编辑记录"
+                    title="编辑"
                   >
                     <Pencil size={15} />
                   </button>
@@ -492,7 +501,8 @@ export default function SocialPrivate({ isAdmin }) {
                   <button
                     className="outline-button"
                     onClick={() => handleDelete(item)}
-                    aria-label="Delete record"
+                    aria-label="删除记录"
+                    title="删除"
                   >
                     <Trash2 size={15} />
                   </button>
@@ -510,7 +520,7 @@ export default function SocialPrivate({ isAdmin }) {
             onSubmit={handleSubmit}
           >
             <div className="modal-header">
-              <h2>{editing ? 'Edit Record' : 'Add Record'}</h2>
+              <h2>{editing ? '编辑记录' : '添加记录'}</h2>
 
               <button
                 type="button"
@@ -524,7 +534,7 @@ export default function SocialPrivate({ isAdmin }) {
             <div className="schedule-form-fields">
               {!editing && (
                 <label>
-                  Record Type
+                  记录类型
                   <select
                     value={recordType}
                     onChange={event => {
@@ -535,16 +545,16 @@ export default function SocialPrivate({ isAdmin }) {
                       })
                     }}
                   >
-                    <option value="Social Media">Social Media</option>
+                    <option value="Social Media">社媒动态</option>
                     <option value="Private Sightings">
-                      Private Sightings
+                      私人行程
                     </option>
                   </select>
                 </label>
               )}
 
               <label>
-                Date *
+                日期 *
                 <input
                   type="date"
                   required
@@ -558,7 +568,7 @@ export default function SocialPrivate({ isAdmin }) {
               {recordType === 'Social Media' ? (
                 <>
                   <label>
-                    Publisher *
+                    发布者 *
                     <select
                       value={form.idol}
                       onChange={event =>
@@ -571,7 +581,7 @@ export default function SocialPrivate({ isAdmin }) {
                   </label>
 
                   <label>
-                    Platform *
+                    平台 *
                     <select
                       value={form.platform}
                       onChange={event =>
@@ -580,7 +590,7 @@ export default function SocialPrivate({ isAdmin }) {
                     >
                       {platforms.map(item => (
                         <option key={item} value={item}>
-                          {item}
+                          {item === 'Other' ? '其他' : item}
                         </option>
                       ))}
                     </select>
@@ -588,7 +598,7 @@ export default function SocialPrivate({ isAdmin }) {
                 </>
               ) : (
                 <label>
-                  Private Type *
+                  私人行程类型 *
                   <select
                     value={form.privateType}
                     onChange={event =>
@@ -597,7 +607,7 @@ export default function SocialPrivate({ isAdmin }) {
                   >
                     {privateTypes.map(item => (
                       <option key={item} value={item}>
-                        {item}
+                        {getPrivateTypeName(item)}
                       </option>
                     ))}
                   </select>
@@ -605,19 +615,19 @@ export default function SocialPrivate({ isAdmin }) {
               )}
 
               <label>
-                Description
+                内容描述
                 <textarea
                   rows={4}
                   value={form.description}
                   onChange={event =>
                     updateForm('description', event.target.value)
                   }
-                  placeholder="Write a description..."
+                  placeholder="填写内容描述..."
                 />
               </label>
 
               <label>
-                Source URL
+                来源链接
                 <input
                   type="url"
                   value={form.source_url}
@@ -639,7 +649,7 @@ export default function SocialPrivate({ isAdmin }) {
                 className="outline-button"
                 onClick={() => setModalOpen(false)}
               >
-                Cancel
+                取消
               </button>
 
               <button
@@ -647,7 +657,7 @@ export default function SocialPrivate({ isAdmin }) {
                 className="primary-button"
                 disabled={saving}
               >
-                {saving ? 'Saving...' : 'Save Record'}
+                {saving ? '正在保存...' : '保存记录'}
               </button>
             </div>
           </form>
