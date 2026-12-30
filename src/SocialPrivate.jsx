@@ -56,9 +56,9 @@ function formatDate(value) {
 
 function getPrivateTypeName(type) {
   const names = {
-    'Boun Solo Private': 'Boun 单人私人行程',
-    'Prem Solo Private': 'Prem 单人私人行程',
-    'Duo Private': '双人私人行程',
+    'Boun Solo Private': 'Boun Solo',
+    'Prem Solo Private': 'Prem Solo',
+    'Duo Private': 'Duo',
   }
 
   return names[type] || type
@@ -325,9 +325,9 @@ export default function SocialPrivate({ isAdmin }) {
       <div className="page-title-row">
         <div>
           <div className="eyebrow">BEHIND THE MOMENTS</div>
-          <h1>动态 <em>& 私人行程</em></h1>
+          <h1>社媒动态 <em>& 私人行程</em></h1>
           <p className="welcome-text">
-            记录社媒动态与值得珍藏的私人时刻。
+            A Collection of Social Updates & Precious Private Moments.
           </p>
         </div>
 
@@ -383,7 +383,7 @@ export default function SocialPrivate({ isAdmin }) {
           <option value="All">全部人员</option>
           <option value="Boun">Boun</option>
           <option value="Prem">Prem</option>
-          <option value="Duo">双人</option>
+          <option value="Duo">Duo</option>
         </select>
 
         <select
