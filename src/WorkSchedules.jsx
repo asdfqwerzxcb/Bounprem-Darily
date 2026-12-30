@@ -14,6 +14,15 @@ const categories = [
 
 const participants = ['Boun', 'Prem', 'BounPrem']
 
+const categoryLabels = {
+  'Fan Meeting': 'FM',
+  Business: '商务',
+  Filming: '拍摄',
+  Media: '公开活动',
+  Other: '其他',
+  Flight: '✈️',
+}
+
 const emptyForm = {
   event_date: '',
   end_date: '',
@@ -81,7 +90,7 @@ export default function WorkSchedules({ isAdmin }) {
       .order('event_date', { ascending: false })
 
     if (error) {
-      setError('Unable to load schedules: ' + error.message)
+      setError('行程加载失败：' + error.message)
       setSchedules([])
     } else {
       setSchedules(data || [])
@@ -176,12 +185,12 @@ export default function WorkSchedules({ isAdmin }) {
         !form.event_date ||
         (!isFlight && !form.title.trim())
       ) {
-        setError('Please complete the required fields.')
+        setError('请填写必填项目。')
         return
       }
 
       if (form.end_date && form.end_date < form.event_date) {
-        setError('End Date cannot be earlier than Start Date.')
+        setError('结束日期不能早于开始日期。')
         return
       }
 
@@ -214,7 +223,7 @@ export default function WorkSchedules({ isAdmin }) {
 
       await loadSchedules()
     } catch (err) {
-      setError('Save failed: ' + err.message)
+      setError('保存失败：' + err.message)
     } finally {
       setSaving(false)
     }
@@ -224,7 +233,7 @@ export default function WorkSchedules({ isAdmin }) {
     if (!isAdmin) return
 
     const confirmed = window.confirm(
-      `Delete "${item.title}" on ${item.event_date}?`
+      `确定删除 ${item.title}（${item.event_date}）这条记录吗？`
     )
 
     if (!confirmed) return
@@ -235,7 +244,7 @@ export default function WorkSchedules({ isAdmin }) {
       .eq('id', item.id)
 
     if (error) {
-      setError('Delete failed: ' + error.message)
+      setError('删除失败：' + error.message)
       return
     }
 
@@ -247,15 +256,15 @@ export default function WorkSchedules({ isAdmin }) {
       <div className="page-title-row">
         <div>
           <div className="eyebrow">THEIR PROFESSIONAL JOURNEY</div>
-          <h1>Work <em>Schedules</em></h1>
+          <h1>行程</h1>
           <p className="welcome-text">
-            Every appearance, project and special event.
+            记录每一次公开活动、项目与特别行程。
           </p>
         </div>
 
         {isAdmin && (
           <button className="primary-button" onClick={openAddForm}>
-            <Plus size={17} /> Add Schedule
+            <Plus size={17} /> 添加行程
           </button>
         )}
       </div>
@@ -266,7 +275,7 @@ export default function WorkSchedules({ isAdmin }) {
           <input
             value={search}
             onChange={event => setSearch(event.target.value)}
-            placeholder="Search schedules..."
+            placeholder="搜索行程..."
           />
         </div>
 
@@ -274,7 +283,7 @@ export default function WorkSchedules({ isAdmin }) {
           value={yearFilter}
           onChange={event => setYearFilter(event.target.value)}
         >
-          <option value="All">All Years</option>
+          <option value="All">全部年份</option>
           {years.map(year => (
             <option key={year} value={year}>{year}</option>
           ))}
@@ -284,12 +293,10 @@ export default function WorkSchedules({ isAdmin }) {
           value={monthFilter}
           onChange={event => setMonthFilter(event.target.value)}
         >
-          <option value="All">All Months</option>
+          <option value="All">全部月份</option>
           {Array.from({ length: 12 }, (_, i) => (
             <option key={i + 1} value={String(i + 1)}>
-              {new Date(2000, i, 1).toLocaleString('en-US', {
-                month: 'long',
-              })}
+              {i + 1}月
             </option>
           ))}
         </select>
@@ -298,7 +305,7 @@ export default function WorkSchedules({ isAdmin }) {
           value={personFilter}
           onChange={event => setPersonFilter(event.target.value)}
         >
-          <option value="All">All Participants</option>
+          <option value="All">全部人员</option>
           {participants.map(person => (
             <option key={person} value={person}>{person}</option>
           ))}
@@ -308,9 +315,11 @@ export default function WorkSchedules({ isAdmin }) {
           value={categoryFilter}
           onChange={event => setCategoryFilter(event.target.value)}
         >
-          <option value="All">All Categories</option>
+          <option value="All">全部分类</option>
           {categories.map(category => (
-            <option key={category} value={category}>{category}</option>
+            <option key={category} value={category}>
+              {categoryLabels[category]}
+            </option>
           ))}
         </select>
       </div>
@@ -319,15 +328,15 @@ export default function WorkSchedules({ isAdmin }) {
 
       {loading ? (
         <div className="empty-state large-empty">
-          <p>Loading schedules...</p>
+          <p>行程加载中...</p>
         </div>
       ) : filteredSchedules.length === 0 ? (
         <div className="empty-state large-empty">
-          <p>No schedules found</p>
+          <p>没有找到行程记录</p>
           <span>
             {schedules.length === 0
-              ? 'Your work schedules will appear here.'
-              : 'Try changing your filters or search.'}
+              ? '行程记录会显示在这里。'
+              : '请尝试更改筛选条件或搜索内容。'}
           </span>
         </div>
       ) : (
@@ -346,7 +355,7 @@ export default function WorkSchedules({ isAdmin }) {
                   <span className={`schedule-category ${
                     item.category === 'Flight' ? 'tag-flight' : 'tag-work'
                   }`}>
-                    {item.category === 'Flight' ? '✈ Flight' : item.category}
+                    {categoryLabels[item.category] || item.category}
                   </span>
 
                   <span className={`schedule-participant ${
@@ -361,7 +370,7 @@ export default function WorkSchedules({ isAdmin }) {
                 </div>
 
                 <h3 className="schedule-title">
-                  {item.category === 'Flight' ? 'Flight' : item.title}
+                  {item.category === 'Flight' ? '✈️' : item.title}
                 </h3>
 
                 {item.category === 'Flight' ? (
@@ -402,7 +411,8 @@ export default function WorkSchedules({ isAdmin }) {
                   <button
                     className="outline-button"
                     onClick={() => openEditForm(item)}
-                    aria-label="Edit schedule"
+                    aria-label="编辑行程"
+                    title="编辑"
                   >
                     <Pencil size={15} />
                   </button>
@@ -410,7 +420,8 @@ export default function WorkSchedules({ isAdmin }) {
                   <button
                     className="outline-button"
                     onClick={() => handleDelete(item)}
-                    aria-label="Delete schedule"
+                    aria-label="删除行程"
+                    title="删除"
                   >
                     <Trash2 size={15} />
                   </button>
@@ -425,12 +436,13 @@ export default function WorkSchedules({ isAdmin }) {
         <div className="schedule-modal-overlay">
           <form className="schedule-modal" onSubmit={handleSubmit}>
             <div className="modal-header">
-              <h2>{editingId ? 'Edit Schedule' : 'Add Schedule'}</h2>
+              <h2>{editingId ? '编辑行程' : '添加行程'}</h2>
 
               <button
                 type="button"
                 className="icon-button"
                 onClick={() => setModalOpen(false)}
+                aria-label="关闭"
               >
                 <X size={20} />
               </button>
@@ -438,7 +450,7 @@ export default function WorkSchedules({ isAdmin }) {
 
             <div className="schedule-form-fields">
               <label>
-                Start Date *
+                开始日期 *
                 <input
                   type="date"
                   value={form.event_date}
@@ -455,7 +467,7 @@ export default function WorkSchedules({ isAdmin }) {
               </label>
 
               <label>
-                End Date (Optional)
+                结束日期（选填）
                 <input
                   type="date"
                   value={form.end_date}
@@ -467,7 +479,7 @@ export default function WorkSchedules({ isAdmin }) {
               </label>
 
               <label>
-                Category *
+                活动分类 *
                 <select
                   value={form.category}
                   onChange={event =>
@@ -476,14 +488,14 @@ export default function WorkSchedules({ isAdmin }) {
                 >
                   {categories.map(category => (
                     <option key={category} value={category}>
-                      {category}
+                      {categoryLabels[category]}
                     </option>
                   ))}
                 </select>
               </label>
 
               <label>
-                Participants *
+                参与人员 *
                 <select
                   value={form.participants}
                   onChange={event =>
@@ -502,20 +514,20 @@ export default function WorkSchedules({ isAdmin }) {
               {form.category !== 'Flight' && (
                 <>
                   <label>
-                    Event Title *
+                    活动标题 *
                     <input
                       type="text"
                       value={form.title}
                       onChange={event =>
                         updateForm('title', event.target.value)
                       }
-                      placeholder="Enter event title"
+                      placeholder="请输入活动标题"
                       required
                     />
                   </label>
 
                   <label>
-                    Time
+                    时间
                     <input
                       type="time"
                       value={form.event_time}
@@ -526,21 +538,21 @@ export default function WorkSchedules({ isAdmin }) {
                   </label>
 
                   <label>
-                    Location
+                    地点
                     <input
                       type="text"
                       value={form.location}
                       onChange={event =>
                         updateForm('location', event.target.value)
                       }
-                      placeholder="Enter location"
+                      placeholder="请输入地点"
                     />
                   </label>
                 </>
               )}
 
               <label>
-                Link (Optional)
+                链接（选填）
                 <input
                   type="text"
                   value={form.event_url}
@@ -552,7 +564,7 @@ export default function WorkSchedules({ isAdmin }) {
               </label>
 
               <label>
-                Notes / Remarks
+                备注
                 <textarea
                   value={form.notes}
                   onChange={event =>
@@ -560,8 +572,8 @@ export default function WorkSchedules({ isAdmin }) {
                   }
                   placeholder={
                     form.category === 'Flight'
-                      ? 'e.g. Flying to Korea'
-                      : 'Additional notes'
+                      ? '例如：飞往韩国'
+                      : '补充说明'
                   }
                   rows={3}
                 />
@@ -576,7 +588,7 @@ export default function WorkSchedules({ isAdmin }) {
                 className="outline-button"
                 onClick={() => setModalOpen(false)}
               >
-                Cancel
+                取消
               </button>
 
               <button
@@ -584,7 +596,7 @@ export default function WorkSchedules({ isAdmin }) {
                 type="submit"
                 disabled={saving}
               >
-                {saving ? 'Saving...' : 'Save Schedule'}
+                {saving ? '保存中...' : '保存行程'}
               </button>
             </div>
           </form>
